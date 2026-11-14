@@ -150,6 +150,18 @@ defmodule ExDoc.Language.ErlangTest do
                ~s|<a href="https://www.erlang.org/doc/apps/stdlib/array.html#t:array/0"><code>array:array()</code></a>|
     end
 
+    test "adjacent code and type links" do
+      ast = [
+        {:code, [], ["{"], %{}},
+        {:a, [href: "#integer()", rel: "https://erlang.org/doc/link/seetype"],
+         [{:code, [], ["integer()"], %{}}], %{}},
+        {:code, [], ["}"], %{}}
+      ]
+
+      assert autolink(ast) ==
+               ~s|<code>{<a href="https://www.erlang.org/doc/apps/erts/erlang.html#t:integer/0">integer()</a>}</code>|
+    end
+
     @myList (if :erlang.system_info(:otp_release) >= ~c"27" do
                "t:myList/0"
              else
@@ -218,7 +230,7 @@ defmodule ExDoc.Language.ErlangTest do
     end
 
     test "filtered module", c do
-      opts = [filtered_modules: [%ExDoc.ModuleNode{module: :lists, id: "lists"}]]
+      opts = [filtered_modules: MapSet.new([:lists])]
 
       assert warn(fn ->
                assert autolink_edoc("{@link lists}", c, opts) ==
@@ -227,7 +239,7 @@ defmodule ExDoc.Language.ErlangTest do
     end
 
     test "filtered module function", c do
-      opts = [filtered_modules: [%ExDoc.ModuleNode{module: :lists, id: "lists"}]]
+      opts = [filtered_modules: MapSet.new([:lists])]
 
       assert warn(fn ->
                assert autolink_edoc("{@link lists:all/2}", c, opts) ==
@@ -536,7 +548,7 @@ defmodule ExDoc.Language.ErlangTest do
     end
 
     test "filtered module", c do
-      opts = [filtered_modules: [%ExDoc.ModuleNode{module: :lists, id: "lists"}]]
+      opts = [filtered_modules: MapSet.new([:lists])]
 
       assert warn(fn ->
                assert autolink_doc("`m:lists`", c, opts) ==
@@ -545,7 +557,7 @@ defmodule ExDoc.Language.ErlangTest do
     end
 
     test "filtered module callback", c do
-      opts = [filtered_modules: [%ExDoc.ModuleNode{module: :gen_server, id: "gen_server"}]]
+      opts = [filtered_modules: MapSet.new([:gen_server])]
 
       assert warn(fn ->
                assert autolink_doc("`c:gen_server:handle_call/3`", c, opts) ==

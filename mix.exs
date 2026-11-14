@@ -2,7 +2,7 @@ defmodule ExDoc.Mixfile do
   use Mix.Project
 
   @source_url "https://github.com/elixir-lang/ex_doc"
-  @version "0.40.3"
+  @version "0.40.4"
 
   def project do
     [
@@ -67,8 +67,8 @@ defmodule ExDoc.Mixfile do
       files: ~w(CHANGELOG.md Cheatsheet.cheatmd formatters lib LICENSE mix.exs README.md),
       links: %{
         "GitHub" => @source_url,
-        "Changelog" => "https://hexdocs.pm/ex_doc/changelog.html",
-        "Writing documentation" => "https://hexdocs.pm/elixir/writing-documentation.html"
+        "Changelog" => "https://ex-doc.hexdocs.pm/changelog.html",
+        "Writing documentation" => "https://elixir.hexdocs.pm/writing-documentation.html"
       }
     ]
   end
@@ -149,7 +149,9 @@ defmodule ExDoc.Mixfile do
     list_contents =
       Enum.map_intersperse(versions, ", ", fn version ->
         string = Version.to_string(version)
-        ~s[{"version":"v#{string}", "url":"https://hexdocs.pm/ex_doc/#{string}"}]
+        retired = string in ~w(0.17.0 0.18.0)
+
+        ~s[{"version":"v#{string}","url":"https://ex-doc.hexdocs.pm/#{string}","retired":#{retired}}]
       end)
 
     File.write!("doc/docs_config.js", """

@@ -64,7 +64,7 @@ defmodule ExDoc do
       and plain text pages to add to the documentation. You can also specify keyword pairs to
       customize the generated filename, title and source file, and search content of each extra page;
       default: `[]`. Example: `["README.md", "LICENSE", "CONTRIBUTING.md": [filename: "contributing",
-      title: "Contributing", source: "CONTRIBUTING.mdx"]]` See the Customizing Extras section for
+      title: "Contributing", source: "CONTRIBUTING.mdx"]]`. See the [Additional pages (extras)](#module-additional-pages-extras) section for
       more.
 
     * `:favicon` - Path to a favicon image file for the project. Must be PNG, JPEG or SVG. When
@@ -146,8 +146,8 @@ defmodule ExDoc do
 
     * `:source_url_pattern` - Public URL of the project for source links. This is derived
       automatically from the project's `:source_url` and `:source_ref` when using one of
-      the supported public hosting services (currently GitHub, GitLab, or Bitbucket). If
-      you are using one of those services with their default public hostname, you do not
+      the supported public hosting services (currently GitHub, GitLab, Bitbucket, or Tangled).
+      If you are using one of those services with their default public hostname, you do not
       need to set this configuration.
 
       However, if using a different solution, or self-hosting, you will need to set this
@@ -489,6 +489,8 @@ defmodule ExDoc do
     * `versionNodes` - an array of `{"version":"vNUMBER", "url":url}` listing
       all documented versions and their URLs. ExDoc will automatically match
       the version of the package with the one in the array to mark as current.
+      Nodes may also include `"latest": true` to mark the latest version and
+      `"retired": true` to mark retired versions.
   """
   @ex_doc_version Mix.Project.config()[:version]
 

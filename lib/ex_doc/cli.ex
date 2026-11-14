@@ -51,11 +51,11 @@ defmodule ExDoc.CLI do
 
   defp generate(args, opts, generator) do
     [project, version | source_beams] = parse_args(args)
-    Code.prepend_paths(source_beams)
+    Code.prepend_paths(source_beams, cache: true)
 
     for path <- Keyword.get_values(opts, :paths),
         path <- Path.wildcard(path) do
-      Code.prepend_path(path)
+      Code.prepend_path(path, cache: true)
       app(path) |> Application.load()
     end
 
@@ -254,7 +254,7 @@ defmodule ExDoc.CLI do
     ExDoc by default provides links to the source code implementation as
     long as --source-url or --source-url-pattern is provided. If you
     provide --source-url, ExDoc will inflect the url pattern automatically
-    for GitHub, GitLab, and Bitbucket URLs. For example:
+    for GitHub, GitLab, Bitbucket, and Tangled URLs. For example:
 
         --source-url "https://github.com/elixir-ecto/ecto"
 

@@ -4,6 +4,7 @@ defmodule ExDoc.Formatter.EPUB do
   @mimetype "application/epub+zip"
   @assets_dir "OEBPS/assets"
   alias __MODULE__.{Assets, Templates}
+  alias ExDoc.EPUB.Entities
   alias ExDoc.Formatter
 
   @doc false
@@ -54,12 +55,12 @@ defmodule ExDoc.Formatter.EPUB do
         ExDoc.warn("file #{Path.relative_to_cwd(output)} already exists", [])
       end
 
-      File.write!(output, html)
+      write_xhtml(output, html)
     end
   end
 
   defp generate_content(config, modules, tasks, extras, static_files) do
-    uuid = "urn:uuid:#{uuid4()}"
+    uuid = "urn:uuid:#{uuid(config)}"
     datetime = format_datetime()
 
     static_files =
@@ -80,7 +81,7 @@ defmodule ExDoc.Formatter.EPUB do
     extras = group_by_group(extras)
 
     content = Templates.nav_template(config, modules, tasks, extras)
-    File.write!("#{config.output}/OEBPS/nav.xhtml", content)
+    write_xhtml("#{config.output}/OEBPS/nav.xhtml", content)
   end
 
   defp group_by_group(nodes) do
@@ -91,7 +92,7 @@ defmodule ExDoc.Formatter.EPUB do
 
   defp generate_title(config) do
     content = Templates.title_template(config)
-    File.write!("#{config.output}/OEBPS/title.xhtml", content)
+    write_xhtml("#{config.output}/OEBPS/title.xhtml", content)
   end
 
   defp generate_modules(config, nodes) do
@@ -99,7 +100,7 @@ defmodule ExDoc.Formatter.EPUB do
     |> Task.async_stream(
       fn module_node ->
         content = Templates.module_template(config, module_node)
-        File.write!("#{config.output}/OEBPS/#{module_node.id}.xhtml", content)
+        write_xhtml("#{config.output}/OEBPS/#{module_node.id}.xhtml", content)
       end,
       timeout: :infinity
     )
@@ -115,6 +116,10 @@ defmodule ExDoc.Formatter.EPUB do
   end
 
   ## Helpers
+
+  defp write_xhtml(output, content) do
+    File.write!(output, Entities.to_numeric(content))
+  end
 
   defp additional_assets(config) do
     [
@@ -137,7 +142,17 @@ defmodule ExDoc.Formatter.EPUB do
 
   # Helper to format Erlang datetime tuple
   defp format_datetime do
-    {{year, month, day}, {hour, min, sec}} = :calendar.universal_time()
+    # Use SOURCE_DATE_EPOCH instead of the current time when set, for
+    # reproducible builds
+    # (https://reproducible-builds.org/docs/source-date-epoch/).
+    {{year, month, day}, {hour, min, sec}} =
+      with epoch when is_binary(epoch) <- System.get_env("SOURCE_DATE_EPOCH"),
+           {seconds, ""} <- Integer.parse(epoch) do
+        :calendar.system_time_to_universal_time(seconds, :second)
+      else
+        _ -> :calendar.universal_time()
+      end
+
     list = [year, month, day, hour, min, sec]
 
     "~4..0B-~2..0B-~2..0BT~2..0B:~2..0B:~2..0BZ"
@@ -145,21 +160,12 @@ defmodule ExDoc.Formatter.EPUB do
     |> IO.iodata_to_binary()
   end
 
-  @two_power_16 65536
-  @two_power_32 4_294_967_296
-  @two_power_48 281_474_976_710_656
+  # For reproducible builds, derive the identifier from the project name
+  # and version instead of random data
+  defp uuid(config) do
+    <<a::binary-size(4), b::binary-size(2), c::binary-size(2), d::binary-size(2),
+      e::binary-size(6)>> = :erlang.md5("#{config.project} #{config.version}")
 
-  defp uuid4 do
-    Enum.map_join(
-      [
-        <<:rand.uniform(@two_power_32) - 1::32>>,
-        <<:rand.uniform(@two_power_16) - 1::16>>,
-        <<:rand.uniform(@two_power_16) - 1::16>>,
-        <<:rand.uniform(@two_power_16) - 1::16>>,
-        <<:rand.uniform(@two_power_48) - 1::48>>
-      ],
-      <<45>>,
-      &Base.encode16(&1, case: :lower)
-    )
+    Enum.map_join([a, b, c, d, e], <<45>>, &Base.encode16(&1, case: :lower))
   end
 end
