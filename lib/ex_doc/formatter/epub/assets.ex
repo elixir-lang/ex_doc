@@ -15,6 +15,17 @@ defmodule ExDoc.Formatter.EPUB.Assets do
   defp dist_css(:elixir), do: embed_pattern("dist/epub-elixir-*.css")
   defp dist_css(:erlang), do: embed_pattern("dist/epub-erlang-*.css")
 
+  defp dist_css(other) do
+    with {:ok, handler} <- ExDoc.Language.get(other),
+         true <- function_exported?(handler, :css, 1),
+         {filename, content} when is_binary(filename) and is_binary(content) <-
+           handler.css(:epub) do
+      [{filename, content}]
+    else
+      _ -> dist_css(:elixir)
+    end
+  end
+
   ## Assets
 
   def dist(proglang), do: dist_js() ++ dist_css(proglang)

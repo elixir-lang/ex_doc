@@ -1,5 +1,20 @@
 defmodule ExDoc.Language do
-  @moduledoc false
+  @moduledoc """
+  Behaviour for programming language adapters in ExDoc.
+
+  ExDoc ships with built-in support for `:elixir` and `:erlang`.
+
+  Additional BEAM languages can be supported lazily by defining a module named
+  `ExDoc.Language.<CamelizedLanguage>` that implements this behaviour. For
+  example, a language atom `:my_lang` resolves to `ExDoc.Language.MyLang` via
+  `Macro.camelize/1` and `Code.ensure_loaded?/1`.
+
+  ## Custom stylesheets
+
+  Language adapters may optionally implement `c:css/1` to provide custom CSS
+  for the `:html` and/or `:epub` formatters. When `c:css/1` is not implemented
+  or returns `nil`, ExDoc falls back to the default `:elixir` stylesheet.
+  """
 
   @typedoc """
   The map has the following keys:
@@ -69,7 +84,8 @@ defmodule ExDoc.Language do
 
     * `:source_line` - the line where the code is located, def/defp in Elixir, foo(...) in Erlang
 
-    * `:specs` - a list of specs that will be later formatted by `c:typespec/2`
+    * `:specs` - a list of specs that will be later formatted by `c:format_spec/1`
+      and `c:autolink_spec/2`
 
     * `:type` - the type of the doc (`:function`, `:macro`, `:type`, etc)
 
@@ -156,15 +172,56 @@ defmodule ExDoc.Language do
             ) ::
               nil | String.t()
 
+  @doc """
+  Returns a custom `{filename, content}` stylesheet for the given formatter
+  (`:html` or `:epub`), or `nil` to fall back to the default stylesheet.
+  """
+  @callback css(format :: :html | :epub) :: {filename :: String.t(), content :: binary()} | nil
+
+  @optional_callbacks [css: 1]
+
+  @doc """
+  Resolves the `ExDoc.Language` implementation module for the given language atom.
+
+  `:elixir` and `:erlang` are resolved directly. Any other language atom is
+  converted to `ExDoc.Language.<CamelizedLanguage>` and checked with
+  `Code.ensure_loaded?/1`.
+  """
+  @spec get(atom()) :: {:ok, module()} | :error
+  def get(:elixir), do: {:ok, ExDoc.Language.Elixir}
+  def get(:erlang), do: {:ok, ExDoc.Language.Erlang}
+
+  def get(language) when is_atom(language) do
+    language_mod = language |> to_string() |> Macro.camelize()
+    maybe_language_handler = Module.concat([ExDoc, Language, language_mod])
+
+    if Code.ensure_loaded?(maybe_language_handler) do
+      {:ok, maybe_language_handler}
+    else
+      :error
+    end
+  end
+
+  @doc """
+  Resolves the `ExDoc.Language` implementation module for `language` when
+  processing `module`, emitting a warning if the language is unsupported.
+  """
+  @spec get(atom(), module()) :: {:ok, module()} | :error
   def get(:elixir, _module), do: {:ok, ExDoc.Language.Elixir}
   def get(:erlang, _module), do: {:ok, ExDoc.Language.Erlang}
 
   def get(language, module) when is_atom(language) and is_atom(module) do
-    ExDoc.warn(
-      "skipping module #{module}, reason: unsupported language (#{language})",
-      []
-    )
+    case get(language) do
+      {:ok, _} = ok ->
+        ok
 
-    :error
+      :error ->
+        ExDoc.warn(
+          "skipping module #{module}, reason: unsupported language (#{language})",
+          []
+        )
+
+        :error
+    end
   end
 end

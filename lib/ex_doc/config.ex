@@ -31,7 +31,7 @@ defmodule ExDoc.Config do
           groups_for_extras: [{binary(), term()}],
           source_url_pattern: (String.t(), integer() -> String.t() | nil),
           nest_modules_by_prefix: [String.t()],
-          proglang: :elixir | :erlang,
+          proglang: atom(),
           markdown_processor: {module(), keyword()} | module()
         }
 
@@ -98,6 +98,13 @@ defmodule ExDoc.Config do
 
   defp normalize_proglang(proglang) when proglang in [:elixir, :erlang] do
     proglang
+  end
+
+  defp normalize_proglang(proglang) when is_atom(proglang) do
+    case ExDoc.Language.get(proglang) do
+      {:ok, _} -> proglang
+      :error -> raise ArgumentError, "#{inspect(proglang)} is not supported"
+    end
   end
 
   defp normalize_proglang(proglang) do

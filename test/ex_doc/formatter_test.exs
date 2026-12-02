@@ -128,4 +128,33 @@ defmodule ExDoc.FormatterTest do
     lines = String.split(content, "\n", trim: true)
     assert lines == ["a.txt", "b.txt", "c.txt"]
   end
+
+  describe "autolink/5 with custom proglang" do
+    defmodule Elixir.ExDoc.Language.AutolinkTestLang do
+      def autolink_doc(doc, _config) do
+        [{:p, [], ["autolinked by custom language"], %{}} | doc]
+      end
+
+      def highlight_info do
+        %{language_name: "custom", lexer: Makeup.Lexers.ElixirLexer, opts: []}
+      end
+    end
+
+    test "uses custom ExDoc.Language handler for extras", context do
+      config = %{formatter_config(context) | proglang: :autolink_test_lang}
+
+      extra = %ExDoc.ExtraNode{
+        id: "readme",
+        title: "README",
+        source_path: "README.md",
+        doc: [{:p, [], ["hello"], %{}}]
+      }
+
+      {[], [autolinked_extra]} =
+        ExDoc.Formatter.autolink(config, [], [], [extra], extension: ".html")
+
+      assert [{:p, [], ["autolinked by custom language"], %{}}, {:p, [], ["hello"], %{}}] =
+               autolinked_extra.doc
+    end
+  end
 end

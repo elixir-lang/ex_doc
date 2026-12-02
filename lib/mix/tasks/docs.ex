@@ -24,8 +24,9 @@ defmodule Mix.Tasks.Docs do
     * `--output`, `-o` - Output directory for the generated
       docs, default: `"doc"`
 
-    * `--proglang` - Chooses the main programming language: `elixir`
-      or `erlang`
+    * `--proglang` - Chooses the main programming language: `elixir`,
+      `erlang`, or any language with an `ExDoc.Language` implementation
+      module (`ExDoc.Language.<CamelizedLanguage>`)
 
     * `--warnings-as-errors` - Exits with non-zero exit code if any warnings are found
 
@@ -120,11 +121,17 @@ defmodule Mix.Tasks.Docs do
 
     cli_opts =
       Keyword.update(cli_opts, :proglang, :elixir, fn proglang ->
-        if proglang not in ~w(erlang elixir) do
-          Mix.raise("--proglang must be elixir or erlang")
-        end
+        proglang_atom = String.to_atom(proglang)
 
-        String.to_atom(proglang)
+        case ExDoc.Language.get(proglang_atom) do
+          {:ok, _} ->
+            proglang_atom
+
+          :error ->
+            Mix.raise(
+              "--proglang must be elixir, erlang, or a supported language with an ExDoc.Language handler"
+            )
+        end
       end)
 
     options =

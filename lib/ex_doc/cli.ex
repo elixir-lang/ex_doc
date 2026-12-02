@@ -215,6 +215,8 @@ defmodule ExDoc.CLI do
                                 pattern but in that case, remember to quote it: --paths "_build/dev/lib/*/ebin".
                                 This option can be given multiple times.
           --proglang            The project's programming language, default: "elixir".
+                                Supports "elixir", "erlang", or any language with a
+                                corresponding ExDoc.Language.<Lang> module.
       -q, --quiet               Only output warnings and errors.
           --source-ref          Branch/commit/tag used for source link inference, default: "master".
       -u, --source-url          URL to the source code.

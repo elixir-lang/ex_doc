@@ -15,6 +15,18 @@ defmodule ExDoc.Formatter.HTML.Assets do
   defp dist_inline_js(), do: embed_pattern("dist/inline_html-*.js")
   defp dist_css(:elixir), do: embed_pattern("dist/html-elixir-*.css")
   defp dist_css(:erlang), do: embed_pattern("dist/html-erlang-*.css")
+
+  defp dist_css(other) do
+    with {:ok, handler} <- ExDoc.Language.get(other),
+         true <- function_exported?(handler, :css, 1),
+         {filename, content} when is_binary(filename) and is_binary(content) <-
+           handler.css(:html) do
+      [{filename, content}]
+    else
+      _ -> dist_css(:elixir)
+    end
+  end
+
   defp dist_license(), do: embed_pattern("dist/*.LICENSE.txt")
 
   ## Assets

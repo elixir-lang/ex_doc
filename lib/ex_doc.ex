@@ -110,6 +110,10 @@ defmodule ExDoc do
     * `:output` - Output directory for the generated docs. Default: "doc".
       May be overridden by command line argument.
 
+    * `:proglang` - The project's main programming language. Default: `:elixir`.
+      Built-in values are `:elixir` and `:erlang`. Any other atom (or string) is
+      resolved lazily to `ExDoc.Language.<CamelizedLanguage>` (see `ExDoc.Language`).
+
     * `:redirects` - A map or list of tuples, where the key is the path to redirect from and the
        value is the path to redirect to. The extension is omitted in both cases, i.e `%{"old-readme" => "readme"}`.
        The destination may include an anchor, i.e `%{"old-readme" => "readme#section"}`.

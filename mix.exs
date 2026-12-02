@@ -121,6 +121,9 @@ defmodule ExDoc.Mixfile do
             ExDoc.Formatter,
             ExDoc.Formatter.Config
           ],
+          Language: [
+            ExDoc.Language
+          ],
           Nodes: [
             ExDoc.ModuleNode,
             ExDoc.DocNode,

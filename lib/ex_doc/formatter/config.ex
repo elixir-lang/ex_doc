@@ -84,7 +84,7 @@ defmodule ExDoc.Formatter.Config do
           deps: [{ebin_path :: String.t(), doc_url :: String.t()}],
           skip_undefined_reference_warnings_on: (String.t() -> boolean),
           skip_code_autolink_to: (String.t() -> boolean),
-          proglang: :elixir | :erlang
+          proglang: atom()
         }
 
   @doc false
@@ -176,6 +176,13 @@ defmodule ExDoc.Formatter.Config do
 
   defp normalize_proglang(proglang) when proglang in [:elixir, :erlang] do
     proglang
+  end
+
+  defp normalize_proglang(proglang) when is_atom(proglang) do
+    case ExDoc.Language.get(proglang) do
+      {:ok, _} -> proglang
+      :error -> raise ArgumentError, "#{inspect(proglang)} is not supported"
+    end
   end
 
   defp normalize_proglang(proglang) do

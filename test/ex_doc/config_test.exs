@@ -200,4 +200,31 @@ defmodule ExDoc.ConfigTest do
       refute ExDoc.Config.match_extra(patterns, "https://example.com")
     end
   end
+
+  describe "proglang normalization" do
+    defmodule Elixir.ExDoc.Language.ConfigTestLang do
+    end
+
+    test "accepts :elixir, :erlang, and their string equivalents" do
+      assert build(proglang: :elixir).proglang == :elixir
+      assert build(proglang: "elixir").proglang == :elixir
+      assert build(proglang: :erlang).proglang == :erlang
+      assert build(proglang: "erlang").proglang == :erlang
+    end
+
+    test "accepts a custom language with a loaded ExDoc.Language handler" do
+      assert build(proglang: :config_test_lang).proglang == :config_test_lang
+      assert build(proglang: "config_test_lang").proglang == :config_test_lang
+    end
+
+    test "raises on unsupported proglang" do
+      assert_raise ArgumentError, ":unsupported_lang is not supported", fn ->
+        build(proglang: :unsupported_lang)
+      end
+
+      assert_raise ArgumentError, ":unsupported_lang is not supported", fn ->
+        build(proglang: "unsupported_lang")
+      end
+    end
+  end
 end

@@ -162,4 +162,22 @@ defmodule ExDoc.Formatter.ConfigTest do
       assert config.before_closing_footer_tag.(:MyModule) == ""
     end
   end
+
+  describe "proglang normalization" do
+    defmodule Elixir.ExDoc.Language.FormatterConfigTestLang do
+    end
+
+    test "accepts :elixir, :erlang, and custom loaded languages" do
+      assert build(proglang: :elixir).proglang == :elixir
+      assert build(proglang: "erlang").proglang == :erlang
+      assert build(proglang: :formatter_config_test_lang).proglang == :formatter_config_test_lang
+      assert build(proglang: "formatter_config_test_lang").proglang == :formatter_config_test_lang
+    end
+
+    test "raises on unsupported proglang" do
+      assert_raise ArgumentError, ":unsupported_lang is not supported", fn ->
+        build(proglang: :unsupported_lang)
+      end
+    end
+  end
 end

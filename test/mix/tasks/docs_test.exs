@@ -315,4 +315,29 @@ defmodule Mix.Tasks.DocsTest do
               ]}
            ] = run(context, [], app: :ex_doc, docs: [warnings_as_errors: false])
   end
+
+  describe "--proglang" do
+    defmodule Elixir.ExDoc.Language.MixTaskTestLang do
+    end
+
+    test "accepts built-in and custom loaded languages", context do
+      assert [{"ex_doc", "dev", _, options}] =
+               run(context, ["--proglang", "erlang"], app: :ex_doc)
+
+      assert options[:proglang] == :erlang
+
+      assert [{"ex_doc", "dev", _, options}] =
+               run(context, ["--proglang", "mix_task_test_lang"], app: :ex_doc)
+
+      assert options[:proglang] == :mix_task_test_lang
+    end
+
+    test "raises for unsupported languages", context do
+      assert_raise Mix.Error,
+                   ~r/--proglang must be elixir, erlang, or a supported language/,
+                   fn ->
+                     run(context, ["--proglang", "unsupported_lang"], app: :ex_doc)
+                   end
+    end
+  end
 end

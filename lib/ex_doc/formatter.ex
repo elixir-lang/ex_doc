@@ -184,9 +184,9 @@ defmodule ExDoc.Formatter do
     {ext, highlight_opts} = Keyword.pop!(opts, :extension)
 
     language =
-      case config.proglang do
-        :erlang -> ExDoc.Language.Erlang
-        _ -> ExDoc.Language.Elixir
+      case ExDoc.Language.get(config.proglang) do
+        {:ok, language} -> language
+        :error -> ExDoc.Language.Elixir
       end
 
     base_config = %ExDoc.Autolink{
