@@ -182,7 +182,8 @@ defmodule ExDoc.Language do
             ) ::
               nil | String.t()
 
-  @configured_languages [elixir: ExDoc.Language.Elixir, erlang: ExDoc.Language.Erlang] ++ Application.compile_env(:ex_doc, :languages, [])
+  @configured_languages [elixir: ExDoc.Language.Elixir, erlang: ExDoc.Language.Erlang] ++
+                          Application.compile_env(:ex_doc, :languages, [])
 
   @doc false
   Enum.each(@configured_languages, fn {id, module} ->
