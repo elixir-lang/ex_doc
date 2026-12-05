@@ -229,11 +229,12 @@ defmodule ExDoc.Language.Erlang do
   end
 
   @impl true
-  def highlight_info() do
+  def info() do
     %{
-      language_name: "erlang",
-      lexer: Makeup.Lexers.ErlangLexer,
-      opts: []
+      id: "erlang",
+      name: "Erlang",
+      url: "https://erlang.org",
+      lexer: {Makeup.Lexers.ErlangLexer, []}
     }
   end
 

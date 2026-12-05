@@ -35,11 +35,8 @@
         <p class="built-using">
           Built using
           <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v<%= ExDoc.version() %>) for the
-          <%= if config.proglang == ExDoc.Language.Erlang do %>
-            <a href="https://erlang.org" title="Erlang" target="_blank" translate="no">Erlang programming language</a>
-          <% else %>
-            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
-          <% end %>
+          <% info = config.proglang.info() %>
+          <a href="<%= info.url %>" title="<%= info.name %>" target="_blank" translate="no"><%= info.name %> programming language</a>
         </p>
       <% else %>
         <p class="built-using">

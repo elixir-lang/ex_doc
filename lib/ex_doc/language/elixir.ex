@@ -396,11 +396,12 @@ defmodule ExDoc.Language.Elixir do
   end
 
   @impl true
-  def highlight_info() do
+  def info() do
     %{
-      language_name: "elixir",
-      lexer: Makeup.Lexers.ElixirLexer,
-      opts: []
+      id: "elixir",
+      name: "Elixir",
+      url: "https://elixir-lang.org",
+      lexer: {Makeup.Lexers.ElixirLexer, []}
     }
   end
 

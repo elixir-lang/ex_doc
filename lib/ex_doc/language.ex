@@ -105,12 +105,24 @@ defmodule ExDoc.Language do
   @callback format_spec(spec :: term()) :: iodata()
 
   @doc """
-  Returns information for syntax highlighting.
+  Returns information about the language.
+
+    * `:id` - the language identifier, used to tag code blocks
+      and in the search data
+
+    * `:name` - the display name of the language
+
+    * `:url` - the language website
+
+    * `:lexer` - a `{module, opts}` tuple with the Makeup lexer
+      used to highlight code blocks without an explicit language
+
   """
-  @callback highlight_info() :: %{
-              language_name: String.t(),
-              lexer: module(),
-              opts: keyword()
+  @callback info() :: %{
+              id: String.t(),
+              name: String.t(),
+              url: String.t(),
+              lexer: {module(), keyword()}
             }
 
   @doc """
