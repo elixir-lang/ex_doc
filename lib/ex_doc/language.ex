@@ -185,17 +185,26 @@ defmodule ExDoc.Language do
   @configured_languages [elixir: ExDoc.Language.Elixir, erlang: ExDoc.Language.Erlang] ++
                           Application.compile_env(:ex_doc, :languages, [])
 
-  @doc false
-  Enum.each(@configured_languages, fn {id, module} ->
-    def get(unquote(id), _module), do: {:ok, unquote(module)}
-  end)
+  defp default_for(:elixir, _module), do: ExDoc.Language.Elixir
+  defp default_for(:erlang, _module), do: ExDoc.Language.Erlang
 
-  def get(language, module) when is_atom(language) and is_atom(module) do
+  defp default_for(language, module) do
     ExDoc.warn(
       "skipping module #{module}, reason: unsupported language (#{language})",
       []
     )
 
-    :error
+    nil
+  end
+
+  @doc false
+  def get(:elixir, _module), do: {:ok, ExDoc.Language.Elixir}
+  def get(:erlang, _module), do: {:ok, ExDoc.Language.Erlang}
+
+  def get(language, module) when is_atom(language) and is_atom(module) do
+    case Application.get_env(:ex_doc, :languages)[language] || default_for(language) do
+      nil -> :error
+      module -> {:ok, module}
+    end
   end
 end
