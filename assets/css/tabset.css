@@ -1,9 +1,9 @@
 .tabset {
-  --tabsetPadding: var(--baseLineHeight);
-  margin: var(--baseLineHeight) 0;
-  border: 1px solid var(--tabBorder);
-  padding: 0 var(--tabsetPadding);
-  border-radius: var(--borderRadius-lg);
+  --tabset-padding: var(--base-line-height);
+  margin: var(--base-line-height) 0;
+  border: 1px solid var(--tab-border);
+  padding: 0 var(--tabset-padding);
+  border-radius: var(--border-radius-lg);
 }
 
 .tabset-tablist {
@@ -12,41 +12,41 @@
   scrollbar-width: thin;
   border-bottom-width: 1px;
   border-bottom-style: solid;
-  border-bottom-color: var(--tabBorderTop);
+  border-bottom-color: var(--tab-border-top);
 }
 
 .tabset-tab {
-  padding: 1.1rem var(--tabsetPadding);
-  font-family: var(--sansFontFamily);
-  color: var(--textColor);
-  margin-right: calc(-1 * var(--borderWidth));
+  padding: 1.1rem var(--tabset-padding);
+  font-family: var(--sans-font-family);
+  color: inherit;
+  margin-right: calc(-1 * var(--border-width));
   background-color: transparent;
   border: 0;
   box-shadow: none;
   cursor: pointer;
-  border-bottom-width: var(--borderWidth);
+  border-bottom-width: var(--border-width);
   border-bottom-style: solid;
   border-bottom-color: transparent;
   transition: var(--transition-all);
 
   /* keep focus outline inside overflow-clipped ancestor */
   &:focus {
-    outline-offset: calc(-1 * var(--borderWidth));
+    outline-offset: calc(-1 * var(--border-width));
   }
 
   &:hover {
-    border-bottom-color: var(--tabBorderTop);
-    color: var(--textHeaders);
+    border-bottom-color: var(--tab-border-top);
+    color: var(--text-headers);
   }
 
   &[aria-selected=true] {
-    border-bottom-color: var(--mainLight);
-    color: var(--textHeaders);
+    border-bottom-color: var(--main-light);
+    color: var(--text-headers);
 
     /* Keyboard navigation focus state (increased contrast) */
     &:focus-visible {
-      background-color: var(--mainLight);
-      border-color: var(--mainLight);
+      background-color: var(--main-light);
+      border-color: var(--main-light);
       color: var(--white); /* light works best for both light and dark themes given background colors */
     }
   }
@@ -54,16 +54,16 @@
 
 @media screen and (max-width: 768px) {
   .tabset {
-    --tabsetPadding: calc(var(--baseLineHeight) / 2);
+    --tabset-padding: calc(var(--base-line-height) / 2);
   }
 
   .tabset-panel {
-    padding-top: calc(var(--tabsetPadding) / 2);
-    padding-bottom: calc(var(--tabsetPadding) / 2);
+    padding-top: calc(var(--tabset-padding) / 2);
+    padding-bottom: calc(var(--tabset-padding) / 2);
 
     & :is(pre, blockquote, section.admonition) {
-      margin-left: calc(-1 * var(--tabsetPadding)) !important;
-      margin-right: calc(-1 * var(--tabsetPadding)) !important;
+      margin-left: calc(-1 * var(--tabset-padding)) !important;
+      margin-right: calc(-1 * var(--tabset-padding)) !important;
     }
 
     & > pre code {

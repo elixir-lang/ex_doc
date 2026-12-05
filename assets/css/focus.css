@@ -7,7 +7,7 @@ button:focus,
 [type="button"]:focus,
 [type="reset"]:focus,
 [type="submit"]:focus {
-  outline: var(--borderWidth) solid var(--main);
+  outline: var(--border-width) solid var(--main);
 }
 
 *:focus:not(:focus-visible),

@@ -7,7 +7,7 @@
     left: 0;
     top: 0;
     padding: 4px 10px;
-    color: var(--quickSwitchContour);
+    color: var(--quick-switch-contour);
     font-weight: bold;
   }
 
@@ -15,9 +15,9 @@
     width: 100%;
     padding: 8px 6px 8px 38px;
     border: none;
-    color: var(--quickSwitchInput);
+    color: var(--quick-switch-input);
     background-color: transparent;
-    border-bottom: 1px solid var(--quickSwitchContour);
+    border-bottom: 1px solid var(--quick-switch-contour);
     box-sizing: border-box;
     transition: all 0.12s ease-out;
   }
@@ -28,7 +28,7 @@
 
   & .quick-switch-result {
     padding: 2px 5px;
-    border-bottom: 1px dotted var(--quickSwitchContour);
+    border-bottom: 1px dotted var(--quick-switch-contour);
     transition: all 0.12s ease-out;
 
     &:last-child {
@@ -41,7 +41,7 @@
 
     &:is(:hover, .selected) {
       border-left: 4px solid var(--main);
-      background-color: var(--codeBackground);
+      background-color: var(--code-background);
     }
   }
 }

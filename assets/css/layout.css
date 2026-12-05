@@ -6,9 +6,9 @@ body {
 }
 
 body {
-  --sidebarWidth: 300px;
-  --sidebarMinWidth: 300px;
-  --sidebarTransitionDuration: 0.3s;
+  --sidebar-width: 300px;
+  --sidebar-min-width: 300px;
+  --sidebar-transition-duration: 0.3s;
 }
 
 *,
@@ -26,13 +26,13 @@ body {
 .sidebar {
   display: none;
   flex-direction: column;
-  width: var(--sidebarWidth);
-  min-width: var(--sidebarMinWidth);
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-min-width);
   max-width: 50vw;
   height: 100%;
   position: fixed;
   top: 0;
-  left: calc(-1 * var(--sidebarWidth));
+  left: calc(-1 * var(--sidebar-width));
   z-index: 100;
   resize: horizontal;
 }
@@ -63,7 +63,7 @@ body {
 }
 
 .sidebar-transition :is(.sidebar, .sidebar-button, .content) {
-  transition: all var(--sidebarTransitionDuration) ease-in-out allow-discrete;
+  transition: all var(--sidebar-transition-duration) ease-in-out allow-discrete;
 }
 
 :is(.sidebar-open, .sidebar-transition) .sidebar {
@@ -76,12 +76,12 @@ body {
   }
 
   & .sidebar-button {
-    transform: translateX(calc(var(--sidebarWidth) - 100%));
+    transform: translateX(calc(var(--sidebar-width) - 100%));
   }
 
   & .content {
-    width: calc(100% - var(--sidebarWidth));
-    left: var(--sidebarWidth);
+    width: calc(100% - var(--sidebar-width));
+    left: var(--sidebar-width);
   }
 }
 

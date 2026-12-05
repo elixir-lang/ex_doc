@@ -12,28 +12,28 @@
 }
 
 .content-inner section.admonition.warning {
-  background-color: var(--warningBackground);
-  border-left-color: var(--warningHeading);
+  background-color: var(--warning-background);
+  border-left-color: var(--warning-heading);
 }
 
 .content-inner section.admonition.error {
-  background-color: var(--errorBackground);
-  border-left-color: var(--errorHeading);
+  background-color: var(--error-background);
+  border-left-color: var(--error-heading);
 }
 
 .content-inner section.admonition.info {
-  background-color: var(--infoBackground);
-  border-left-color: var(--infoHeading);
+  background-color: var(--info-background);
+  border-left-color: var(--info-heading);
 }
 
 .content-inner section.admonition.neutral {
-  background-color: var(--neutralBackground);
-  border-left-color: var(--neutralHeading);
+  background-color: var(--neutral-background);
+  border-left-color: var(--neutral-heading);
 }
 
 .content-inner section.admonition.tip {
-  background-color: var(--tipBackground);
-  border-left-color: var(--tipHeading);
+  background-color: var(--tip-background);
+  border-left-color: var(--tip-heading);
 }
 
 .content-inner section.admonition > .admonition-title {
@@ -44,19 +44,19 @@
 }
 
 .content-inner section.admonition > .admonition-title.warning {
-  color: var(--warningHeading);
+  color: var(--warning-heading);
 }
 .content-inner section.admonition > .admonition-title.error {
-  color: var(--errorHeading);
+  color: var(--error-heading);
 }
 .content-inner section.admonition > .admonition-title.info {
-  color: var(--infoHeading);
+  color: var(--info-heading);
 }
 .content-inner section.admonition > .admonition-title.neutral {
-  color: var(--neutralHeading);
+  color: var(--neutral-heading);
 }
 .content-inner section.admonition > .admonition-title.tip {
-  color: var(--tipHeading);
+  color: var(--tip-heading);
 }
 
 .content-inner section.admonition > .admonition-title code {

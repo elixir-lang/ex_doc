@@ -26,7 +26,7 @@ document.body.classList.toggle(SIDEBAR_CLASS_OPEN, open)
 
 const sidebarWidth = sessionStorage.getItem(SIDEBAR_WIDTH_KEY)
 if (sidebarWidth) {
-  document.body.style.setProperty('--sidebarWidth', `${sidebarWidth}px`)
+  document.body.style.setProperty('--sidebar-width', `${sidebarWidth}px`)
 }
 
 // Set OS class.

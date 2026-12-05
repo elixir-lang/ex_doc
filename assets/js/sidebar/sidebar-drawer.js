@@ -45,7 +45,7 @@ if (!isEmbedded) {
     if (!entry) return
     const width = entry.contentRect.width
     sessionStorage.setItem(SIDEBAR_WIDTH_KEY, width)
-    document.body.style.setProperty('--sidebarWidth', `${width}px`)
+    document.body.style.setProperty('--sidebar-width', `${width}px`)
   })
 
   // We observe on mousedown because we only care about user resize.

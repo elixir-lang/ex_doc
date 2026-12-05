@@ -2,18 +2,18 @@
   /* Layout & Whitespace */
   --content-width: 949px;
   --content-gutter: 60px;
-  --borderRadius-lg: 14px;
-  --borderRadius-base: 8px;
-  --borderRadius-sm: 3px;
-  --borderWidth: 2px;
+  --border-radius-lg: 14px;
+  --border-radius-base: 8px;
+  --border-radius-sm: 3px;
+  --border-width: 2px;
 
   /* Font Families */
   /* These mirror modern-normalize.css with "Lato" on top */
-  --sansFontFamily: "Lato", system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
-  --monoFontFamily: ui-monospace, SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace;
+  --sans-font-family: "Lato", system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --mono-font-family: ui-monospace, SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace;
 
   /* Typography */
-  --baseLineHeight: 1.5em;
+  --base-line-height: 1.5em;
 
   /* Colours */
   --gray10: hsl(207, 43%, 98.5%);
@@ -35,15 +35,15 @@
   --gray900: hsl(218, 73%, 4%);
   --gray900-opacity-50: hsla(218, 73%, 4%, 50%);
   --gray900-opacity-0: hsla(218, 73%, 4%, 0%);
-  --coldGrayFaint: hsl(240, 5%, 97%);
-  --coldGrayLight: hsl(240, 5%, 88%);
-  --coldGray-lightened-10: hsl(240, 5%, 56%);
-  --coldGray: hsl(240, 5%, 46%);
-  --coldGray-opacity-10: hsla(240, 5%, 46%, 10%);
-  --coldGrayDark: hsl(240, 5%, 28%);
-  --coldGrayDim: hsl(240, 5%, 18%);
-  --yellowLight: hsl(43, 100%, 95%);
-  --yellowDark: hsl(44, 100%, 15%);
+  --cold-gray-faint: hsl(240, 5%, 97%);
+  --cold-gray-light: hsl(240, 5%, 88%);
+  --cold-gray-lightened-10: hsl(240, 5%, 56%);
+  --cold-gray: hsl(240, 5%, 46%);
+  --cold-gray-opacity-10: hsla(240, 5%, 46%, 10%);
+  --cold-gray-dark: hsl(240, 5%, 28%);
+  --cold-gray-dim: hsl(240, 5%, 18%);
+  --yellow-light: hsl(43, 100%, 95%);
+  --yellow-dark: hsl(44, 100%, 15%);
   --yellow: hsl(60, 100%, 43%);
   --green-lightened-10: hsl(90, 100%, 45%);
   --green: hsl(90, 100%, 35%);
@@ -58,8 +58,8 @@
   --black-opacity-30: hsla(0, 0%, 0%, 30%);
   --black-opacity-10: hsla(0, 0%, 0%, 10%);
   --black-opacity-0: hsla(0, 0%, 0%, 10%);
-  --orangeDark: hsl(30, 90%, 40%);
-  --orangeLight: hsl(30, 80%, 50%);
+  --orange-dark: hsl(30, 90%, 40%);
+  --orange-light: hsl(30, 80%, 50%);
 
   --text-xs: 0.75rem; /* 12px */
   --text-sm: 0.875rem; /* 14px */

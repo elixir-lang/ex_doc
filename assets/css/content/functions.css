@@ -2,7 +2,7 @@
 
 @keyframes blink-background {
   0%, 100% {
-    background-color: var(--textDetailBackground);
+    background-color: var(--text-detail-background);
   }
 
   50% {
@@ -20,17 +20,17 @@
 .content-inner .detail-header {
   margin: 1em 0;
   padding: 0.5em 0.85em 0.5em 1em;
-  background-color: var(--textDetailBackground);
-  border-left: 3px solid var(--textDetailAccent);
+  background-color: var(--text-detail-background);
+  border-left: 3px solid var(--text-detail-accent);
   font-size: 1em;
-  font-family: var(--monoFontFamily);
+  font-family: var(--mono-font-family);
   position: relative;
 }
 
 /* !important used in order to beat main heading styles (which use #id selectors),
 in both HTML and ePub. */
 .content-inner .detail-header .signature {
-  font-family: var(--monoFontFamily);
+  font-family: var(--mono-font-family);
   font-weight: 700;
   font-size: 13px !important;
   line-height: 2em !important;
@@ -64,7 +64,7 @@ in both HTML and ePub. */
 }
 
 .content-inner .specs pre {
-  font-family: var(--monoFontFamily);
+  font-family: var(--mono-font-family);
   font-size: var(--text-xs);
   font-style: normal;
   line-height: 24px;
@@ -74,7 +74,7 @@ in both HTML and ePub. */
 }
 
 .content-inner .specs .attribute {
-  color: var(--fnSpecAttr);
+  color: var(--fn-spec-attr);
 }
 
 .content-inner .docstring {
@@ -108,7 +108,7 @@ in both HTML and ePub. */
 .content-inner div.deprecated {
   display: block;
   padding: 1em;
-  background-color: var(--fnDeprecated);
-  border-radius: var(--borderRadius-sm);
-  margin: var(--baseLineHeight) 0;
+  background-color: var(--fn-deprecated);
+  border-radius: var(--border-radius-sm);
+  margin: var(--base-line-height) 0;
 }

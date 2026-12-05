@@ -9,7 +9,7 @@
     height: 0;
     border-left: 12px solid transparent;
     border-right: 12px solid transparent;
-    border-bottom: 12px solid var(--autocompleteBackground);
+    border-bottom: 12px solid var(--autocomplete-background);
     position: absolute;
     top: 8px;
     left: 26px;
@@ -30,7 +30,7 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px;
-  color: var(--autocompleteResults);
+  color: var(--autocomplete-results);
   font-weight: 300;
   font-size: 0.9rem;
   font-style: italic;
@@ -40,7 +40,7 @@
   }
 
   & .bold {
-    color: var(--autocompleteResultsBold);
+    color: var(--autocomplete-results-bold);
     font-weight: 400;
   }
 
@@ -59,8 +59,8 @@
 }
 
 .autocomplete-suggestions {
-  background-color: var(--autocompleteBackground);
-  border-radius: var(--borderRadius-base);
+  background-color: var(--autocomplete-background);
+  border-radius: var(--border-radius-base);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   overflow-y: auto;
   max-height: 450px;
@@ -71,23 +71,23 @@
 }
 
 .autocomplete-suggestion {
-  color: var(--textHeaders) !important;
+  color: var(--text-headers) !important;
   display: block;
   padding: 12px 20px;
   text-decoration: none !important;
   transition: var(--transition-colors);
-  border-top: 1px solid var(--suggestionBorder);
+  border-top: 1px solid var(--suggestion-border);
   font-size: 0.9rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 
   &.selected {
-    background-color: var(--autocompleteSelected);
+    background-color: var(--autocomplete-selected);
   }
 
   &:hover {
-    background-color: var(--autocompleteHover);
+    background-color: var(--autocomplete-hover);
   }
 
   & em {
@@ -105,14 +105,14 @@
   }
 
   & .label {
-    background-color: var(--autocompleteLabelBack);
+    background-color: var(--autocomplete-label-back);
     opacity: 0.6;
-    color: var(--autocompleteLabelFont);
+    color: var(--autocomplete-label-font);
     padding: 4px 8px 4px 8px;
     border-radius: 4px;
     margin-left: 5px;
     text-transform: uppercase;
-    font-family: var(--sansFontFamily);
+    font-family: var(--sans-font-family);
     font-size: 0.7rem;
   }
 }
