@@ -12,8 +12,8 @@ defmodule ExDoc.Formatter.EPUB.Assets do
   end
 
   defp dist_js(), do: embed_pattern("dist/*.js")
-  defp dist_css(:elixir), do: embed_pattern("dist/epub-elixir-*.css")
-  defp dist_css(:erlang), do: embed_pattern("dist/epub-erlang-*.css")
+  defp dist_css(ExDoc.Language.Elixir), do: embed_pattern("dist/epub-elixir-*.css")
+  defp dist_css(ExDoc.Language.Erlang), do: embed_pattern("dist/epub-erlang-*.css")
 
   ## Assets
 

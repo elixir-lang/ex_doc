@@ -89,7 +89,7 @@ defmodule ExDoc.Formatter.EPUBTest do
     config =
       context
       |> config()
-      |> Keyword.put(:proglang, :erlang)
+      |> Keyword.put(:proglang, ExDoc.Language.Erlang)
       |> Keyword.update!(:skip_undefined_reference_warnings_on, &["test/fixtures/README.md" | &1])
 
     generate(config)

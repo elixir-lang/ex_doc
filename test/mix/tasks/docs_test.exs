@@ -41,8 +41,7 @@ defmodule Mix.Tasks.DocsTest do
               [
                 formatters: ["html", "markdown", "epub"],
                 deps: _,
-                apps: _,
-                proglang: :elixir
+                apps: _
               ]}
            ] = run(context, [], app: :ex_doc, version: "0.1.0")
   end
@@ -53,8 +52,7 @@ defmodule Mix.Tasks.DocsTest do
               [
                 formatters: ["html", "epub"],
                 deps: _,
-                apps: _,
-                proglang: :elixir
+                apps: _
               ]}
            ] = run(context, ["-f", "html", "-f", "epub"], app: :ex_doc, version: "0.1.0")
   end
@@ -65,8 +63,7 @@ defmodule Mix.Tasks.DocsTest do
               [
                 formatters: ["html", "epub"],
                 deps: _,
-                apps: _,
-                proglang: :elixir
+                apps: _
               ]}
            ] =
              run(context, [],
@@ -82,8 +79,7 @@ defmodule Mix.Tasks.DocsTest do
               [
                 formatters: _,
                 deps: _,
-                apps: _,
-                proglang: :elixir
+                apps: _
               ]}
            ] = run(context, [], app: :ex_doc, version: "0.1.0", name: "ExDoc")
   end
@@ -95,8 +91,7 @@ defmodule Mix.Tasks.DocsTest do
                 formatters: _,
                 deps: _,
                 main: "Sample",
-                apps: _,
-                proglang: :elixir
+                apps: _
               ]}
            ] = run(context, [], app: :ex_doc, docs: [main: Sample])
   end
@@ -108,8 +103,7 @@ defmodule Mix.Tasks.DocsTest do
                 formatters: _,
                 deps: _,
                 apps: _,
-                main: "another",
-                proglang: :elixir
+                main: "another"
               ]}
            ] = run(context, [], app: :ex_doc, docs: [main: "another"])
   end
@@ -121,8 +115,7 @@ defmodule Mix.Tasks.DocsTest do
                 formatters: _,
                 deps: _,
                 apps: _,
-                output: output,
-                proglang: :elixir
+                output: output
               ]}
            ] = run(context, [], app: :ex_doc, docs: [output: tmp_dir <> "/hello"])
 
@@ -138,8 +131,7 @@ defmodule Mix.Tasks.DocsTest do
                 formatters: _,
                 deps: _,
                 apps: _,
-                output: result_output,
-                proglang: :elixir
+                output: result_output
               ]}
            ] = run(context, ["-o", "#{output}"], app: :ex_doc, docs: [output: output])
 
@@ -152,8 +144,7 @@ defmodule Mix.Tasks.DocsTest do
               [
                 formatters: _,
                 deps: deps,
-                apps: _,
-                proglang: :elixir
+                apps: _
               ]}
            ] = run(context, [], app: :ex_doc, docs: [])
 
@@ -168,8 +159,7 @@ defmodule Mix.Tasks.DocsTest do
               [
                 formatters: _,
                 deps: deps,
-                apps: _,
-                proglang: :elixir
+                apps: _
               ]}
            ] = run(context, [], app: :ex_doc, docs: [deps: [earmark_parser: "foo"]])
 
@@ -241,8 +231,7 @@ defmodule Mix.Tasks.DocsTest do
                 formatters: _,
                 deps: _,
                 apps: _,
-                main: "another",
-                proglang: :elixir
+                main: "another"
               ]}
            ] = run(context, [], app: :ex_doc, docs: fn -> [main: "another"] end)
   end
@@ -257,8 +246,7 @@ defmodule Mix.Tasks.DocsTest do
                 apps: _,
                 description: "it does wonderful things",
                 homepage_url: "https://elixir-lang.org",
-                source_url: "https://github.com/elixir-lang/ex_doc",
-                proglang: :elixir
+                source_url: "https://github.com/elixir-lang/ex_doc"
               ]}
            ] =
              run(context, [],
@@ -281,8 +269,7 @@ defmodule Mix.Tasks.DocsTest do
                 [
                   formatters: _,
                   deps: _,
-                  apps: [:bar, :foo],
-                  proglang: :elixir
+                  apps: [:bar, :foo]
                 ]}
              ] = run(context, [], app: :umbrella, apps_path: "apps/", docs: [])
     end)
@@ -296,8 +283,7 @@ defmodule Mix.Tasks.DocsTest do
                   formatters: _,
                   deps: _,
                   apps: [:bar],
-                  ignore_apps: [:foo],
-                  proglang: :elixir
+                  ignore_apps: [:foo]
                 ]}
              ] = run(context, [], app: :umbrella, apps_path: "apps/", docs: [ignore_apps: [:foo]])
     end)
@@ -310,9 +296,28 @@ defmodule Mix.Tasks.DocsTest do
                 formatters: ["html", "markdown", "epub"],
                 deps: _,
                 apps: [:ex_doc],
-                warnings_as_errors: false,
-                proglang: :elixir
+                warnings_as_errors: false
               ]}
            ] = run(context, [], app: :ex_doc, docs: [warnings_as_errors: false])
+  end
+
+  test "parses --proglang", context do
+    assert [{_, _, _, opts}] = run(context, ["--proglang", "erlang"], app: :ex_doc)
+    assert opts[:proglang] == :erlang
+
+    assert [{_, _, _, opts}] =
+             run(context, ["--proglang", "ExDoc.Language.Erlang"], app: :ex_doc)
+
+    assert opts[:proglang] == ExDoc.Language.Erlang
+
+    assert [{_, _, _, opts}] =
+             run(context, ["--proglang", "Elixir.ExDoc.Language.Erlang"], app: :ex_doc)
+
+    assert opts[:proglang] == ExDoc.Language.Erlang
+
+    assert [{_, _, _, opts}] =
+             run(context, ["--proglang", "elixir"], app: :ex_doc, docs: [proglang: :erlang])
+
+    assert opts[:proglang] == :elixir
   end
 end

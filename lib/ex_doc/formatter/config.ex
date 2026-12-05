@@ -36,7 +36,7 @@ defmodule ExDoc.Formatter.Config do
             homepage_url: nil,
             source_url: nil,
             language: "en",
-            proglang: :elixir,
+            proglang: ExDoc.Language.Elixir,
             authors: nil,
             package: nil,
             title: nil,
@@ -84,14 +84,14 @@ defmodule ExDoc.Formatter.Config do
           deps: [{ebin_path :: String.t(), doc_url :: String.t()}],
           skip_undefined_reference_warnings_on: (String.t() -> boolean),
           skip_code_autolink_to: (String.t() -> boolean),
-          proglang: :elixir | :erlang
+          proglang: module()
         }
 
   @doc false
   def build(project, version, options) do
     output = Keyword.get(options, :output, "./doc")
     nest_modules_by_prefix = Keyword.get(options, :nest_modules_by_prefix, [])
-    proglang = Keyword.get(options, :proglang, :elixir)
+    proglang = Keyword.get(options, :proglang, ExDoc.Language.Elixir)
 
     skip_undefined_reference_warnings_on =
       Keyword.get(
@@ -170,16 +170,17 @@ defmodule ExDoc.Formatter.Config do
     Path.expand(String.trim_trailing(output, "/"))
   end
 
-  defp normalize_proglang(binary) when is_binary(binary) do
-    binary |> String.to_atom() |> normalize_proglang()
-  end
-
-  defp normalize_proglang(proglang) when proglang in [:elixir, :erlang] do
-    proglang
-  end
+  defp normalize_proglang(:elixir), do: ExDoc.Language.Elixir
+  defp normalize_proglang(:erlang), do: ExDoc.Language.Erlang
 
   defp normalize_proglang(proglang) do
-    raise ArgumentError, "#{inspect(proglang)} is not supported"
+    if is_atom(proglang) and Code.ensure_loaded?(proglang) do
+      proglang
+    else
+      raise ArgumentError,
+            "unknown proglang #{inspect(proglang)}, expected :elixir, :erlang, " <>
+              "or a language module"
+    end
   end
 
   defp normalize_nest_modules_by_prefix(nest_modules_by_prefix) do

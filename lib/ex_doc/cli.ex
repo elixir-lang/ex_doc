@@ -68,6 +68,7 @@ defmodule ExDoc.CLI do
     opts =
       opts
       |> Keyword.put(:apps, Enum.map(source_beams, &app/1))
+      |> Keyword.replace_lazy(:proglang, &parse_proglang/1)
       |> merge_config()
       |> normalize_formatters()
 
@@ -102,6 +103,15 @@ defmodule ExDoc.CLI do
     else
       Enum.map(generated_docs, & &1.entrypoint)
     end
+  end
+
+  @doc false
+  # Parses the --proglang value given on the command line into an atom.
+  # Shared between the escript and mix docs.
+  def parse_proglang(proglang) when is_binary(proglang) do
+    if String.contains?(proglang, "."),
+      do: Module.concat([proglang]),
+      else: String.to_atom(proglang)
   end
 
   defp formatter_module_to_extension(module) do
@@ -214,7 +224,8 @@ defmodule ExDoc.CLI do
           --paths               Prepends the given path to Erlang code path. The path might contain a glob
                                 pattern but in that case, remember to quote it: --paths "_build/dev/lib/*/ebin".
                                 This option can be given multiple times.
-          --proglang            The project's programming language, default: "elixir".
+          --proglang            The project's programming language: "elixir", "erlang", or a
+                                language module name, default: "elixir".
       -q, --quiet               Only output warnings and errors.
           --source-ref          Branch/commit/tag used for source link inference, default: "master".
       -u, --source-url          URL to the source code.

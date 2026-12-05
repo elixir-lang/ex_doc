@@ -7,7 +7,7 @@ defmodule ExDoc.Formatter.HTML.SearchData do
     data = %{
       items: items,
       content_type: "text/markdown",
-      proglang: proglang,
+      proglang: proglang.highlight_info().language_name,
       producer: %{
         name: "ex_doc",
         version: to_string(Application.spec(:ex_doc)[:vsn])
