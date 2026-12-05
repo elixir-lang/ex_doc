@@ -182,8 +182,12 @@ defmodule ExDoc.Language do
             ) ::
               nil | String.t()
 
-  def get(:elixir, _module), do: {:ok, ExDoc.Language.Elixir}
-  def get(:erlang, _module), do: {:ok, ExDoc.Language.Erlang}
+  @configured_languages [elixir: ExDoc.Language.Elixir, erlang: ExDoc.Language.Erlang] ++ Application.compile_env(:ex_doc, :languages, [])
+
+  @doc false
+  Enum.each(@configured_languages, fn {id, module} ->
+    def get(unquote(id), _module), do: {:ok, unquote(module)}
+  end)
 
   def get(language, module) when is_atom(language) and is_atom(module) do
     ExDoc.warn(
