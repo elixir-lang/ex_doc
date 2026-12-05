@@ -182,15 +182,29 @@ defmodule ExDoc.Language do
             ) ::
               nil | String.t()
 
-  def get(:elixir, _module), do: {:ok, ExDoc.Language.Elixir}
-  def get(:erlang, _module), do: {:ok, ExDoc.Language.Erlang}
+  @configured_languages [elixir: ExDoc.Language.Elixir, erlang: ExDoc.Language.Erlang] ++
+                          Application.compile_env(:ex_doc, :languages, [])
 
-  def get(language, module) when is_atom(language) and is_atom(module) do
+  defp default_for(:elixir, _module), do: ExDoc.Language.Elixir
+  defp default_for(:erlang, _module), do: ExDoc.Language.Erlang
+
+  defp default_for(language, module) do
     ExDoc.warn(
       "skipping module #{module}, reason: unsupported language (#{language})",
       []
     )
 
-    :error
+    nil
+  end
+
+  @doc false
+  def get(:elixir, _module), do: {:ok, ExDoc.Language.Elixir}
+  def get(:erlang, _module), do: {:ok, ExDoc.Language.Erlang}
+
+  def get(language, module) when is_atom(language) and is_atom(module) do
+    case Application.get_env(:ex_doc, :languages)[language] || default_for(language) do
+      nil -> :error
+      module -> {:ok, module}
+    end
   end
 end
