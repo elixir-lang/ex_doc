@@ -117,12 +117,26 @@ defmodule ExDoc.Language do
     * `:lexer` - a `{module, opts}` tuple with the Makeup lexer
       used to highlight code blocks without an explicit language
 
+    * `:light_theme` - a map of CSS custom properties to their values,
+      applied to the light theme. Keys are atoms without the leading
+      `--` and with underscores in place of dashes, so `main_dark`
+      sets `--main-dark`
+
+    * `:dark_theme` - a map in the same format as `:light_theme`,
+      applied on top of it when the dark theme is enabled
+
+  The light theme must define at least the following properties:
+  `main`, `main_dark`, `main_darkest`, `main_light`, `main_lightest`,
+  `search_bar_focus_color`, `search_bar_border_color`, `link_color`,
+  and `link_visited_color`.
   """
   @callback info() :: %{
               id: String.t(),
               name: String.t(),
               url: String.t(),
-              lexer: {module(), keyword()}
+              lexer: {module(), keyword()},
+              light_theme: %{atom() => String.t()},
+              dark_theme: %{atom() => String.t()}
             }
 
   @doc """

@@ -13,13 +13,12 @@ defmodule ExDoc.Formatter.HTML.Assets do
 
   defp dist_js(), do: embed_pattern("dist/html-*.js")
   defp dist_inline_js(), do: embed_pattern("dist/inline_html-*.js")
-  defp dist_css(ExDoc.Language.Elixir), do: embed_pattern("dist/html-elixir-*.css")
-  defp dist_css(ExDoc.Language.Erlang), do: embed_pattern("dist/html-erlang-*.css")
+  defp dist_css(), do: embed_pattern("dist/html-*.css")
   defp dist_license(), do: embed_pattern("dist/*.LICENSE.txt")
 
   ## Assets
 
-  def dist(proglang), do: dist_js() ++ dist_css(proglang) ++ dist_license()
+  def dist(proglang), do: dist_js() ++ themed_css(proglang) ++ dist_license()
   def fonts, do: embed_pattern("dist/*.woff2")
 
   ## Sources
@@ -29,7 +28,7 @@ defmodule ExDoc.Formatter.HTML.Assets do
   ## Filenames
 
   def js_filename(), do: dist_js() |> extract_filename!()
-  def css_filename(language), do: dist_css(language) |> extract_filename!()
+  def css_filename(), do: dist_css() |> extract_filename!()
 
   ## Helpers
 
@@ -47,6 +46,12 @@ defmodule ExDoc.Formatter.HTML.Assets do
     case matches do
       [] -> raise("could not find matching #{output}/#{pattern}")
       [asset | _] -> Path.relative_to(asset, output)
+    end
+  end
+
+  defp themed_css(proglang) do
+    for {location, source} <- dist_css() do
+      {location, IO.iodata_to_binary([ExDoc.Formatter.theme_css(proglang), source])}
     end
   end
 

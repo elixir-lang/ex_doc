@@ -24,6 +24,18 @@ defmodule ExDoc.Formatter do
   @optional_callbacks autolink_options: 0
 
   @doc false
+  def theme_css(language) do
+    %{light_theme: light, dark_theme: dark} = language.info()
+    [":root{", theme_props(light), "}body.dark{", theme_props(dark), "}"]
+  end
+
+  defp theme_props(theme) do
+    for {key, value} <- Enum.sort(theme) do
+      ["--", key |> Atom.to_string() |> String.replace("_", "-"), ":", value, ";"]
+    end
+  end
+
+  @doc false
   def run(formatter, formatter_config, module_nodes, filtered_modules, extras) do
     if not Code.ensure_loaded?(formatter) do
       raise "formatter module #{inspect(formatter)} not found"

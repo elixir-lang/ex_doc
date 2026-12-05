@@ -70,7 +70,7 @@ defmodule ExDoc.Formatter.HTMLTest do
     assert File.regular?(tmp_dir <> "/html/CompiledWithDocs.Nested.html")
 
     assert [_] = Path.wildcard(tmp_dir <> "/html/dist/html-*.js")
-    assert [_] = Path.wildcard(tmp_dir <> "/html/dist/html-elixir-*.css")
+    assert [_] = Path.wildcard(tmp_dir <> "/html/dist/html-*.css")
 
     content = File.read!(tmp_dir <> "/html/index.html")
     assert content =~ ~r{<meta http-equiv="refresh" content="0; url=api-reference.html">}
@@ -595,7 +595,7 @@ defmodule ExDoc.Formatter.HTMLTest do
     assert content =~ ~r(^api-reference\.html$)m
     assert content =~ ~r(^dist/sidebar_items-[\w]{8}\.js$)m
     assert content =~ ~r(^dist/html-[\w]{8}\.js$)m
-    assert content =~ ~r(^dist/html-elixir-[\w]{8}\.css$)m
+    assert content =~ ~r(^dist/html-[\w]{8}\.css$)m
     assert content =~ ~r(^assets/logo\.png$)m
     assert content =~ ~r(^index\.html$)m
     assert content =~ ~r(^404\.html$)m

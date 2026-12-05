@@ -401,7 +401,22 @@ defmodule ExDoc.Language.Elixir do
       id: "elixir",
       name: "Elixir",
       url: "https://elixir-lang.org",
-      lexer: {Makeup.Lexers.ElixirLexer, []}
+      lexer: {Makeup.Lexers.ElixirLexer, []},
+      light_theme: %{
+        main: "hsl(250, 68%, 69%)",
+        main_dark: "hsl(250, 68%, 59%)",
+        main_darkest: "hsl(250, 68%, 49%)",
+        main_light: "hsl(250, 68%, 74%)",
+        main_lightest: "hsl(250, 68%, 79%)",
+        search_bar_focus_color: "#8E7CE6",
+        search_bar_border_color: "rgba(142, 124, 230, 0.25)",
+        link_color: "var(--main-dark)",
+        link_visited_color: "var(--main-darkest)"
+      },
+      dark_theme: %{
+        link_color: "var(--main-lightest)",
+        link_visited_color: "var(--main-light)"
+      }
     }
   end
 

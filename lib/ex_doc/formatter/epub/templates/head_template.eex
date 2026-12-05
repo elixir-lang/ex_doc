@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <title><%= h(title) %> - <%= h(config.project) %> v<%= h(config.version) %></title>
     <meta name="generator" content="ExDoc v<%= ExDoc.version() %>" />
-    <link type="text/css" rel="stylesheet" href="dist/<%= Assets.css_filename(config.proglang) %>" />
+    <link type="text/css" rel="stylesheet" href="dist/<%= Assets.css_filename() %>" />
     <script src="dist/<%= Assets.js_filename() %>"></script>
     <%= config.before_closing_head_tag.(:epub) %>
   </head>
