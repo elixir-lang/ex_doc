@@ -126,7 +126,7 @@ defmodule ExDoc.Retriever do
 
   defp get_module(module, {:docs_v1, _, language, _, _, _metadata, _} = docs_chunk, config) do
     with {:module, _} <- ensure_loaded(module),
-         {:ok, language} <- ExDoc.Language.get(language, module),
+         language = ExDoc.Language.fetch!(language, module),
          %{} = module_data <- language.module_data(module, docs_chunk, config) do
       {:ok, generate_node(module, module_data, config)}
     else

@@ -182,15 +182,22 @@ defmodule ExDoc.Language do
             ) ::
               nil | String.t()
 
-  def get(:elixir, _module), do: {:ok, ExDoc.Language.Elixir}
-  def get(:erlang, _module), do: {:ok, ExDoc.Language.Erlang}
+  @doc """
+  Returns the language implementation for the given `language`.
 
-  def get(language, module) when is_atom(language) and is_atom(module) do
-    ExDoc.warn(
-      "skipping module #{module}, reason: unsupported language (#{language})",
-      []
-    )
+  Custom languages can be registered via the `:languages`
+  application environment of `:ex_doc`. Raises if the language
+  is not supported.
+  """
+  def fetch!(language, module) when is_atom(language) and is_atom(module) do
+    Application.get_env(:ex_doc, :languages)[language] || default_for!(language, module)
+  end
 
-    :error
+  defp default_for!(:elixir, _module), do: ExDoc.Language.Elixir
+  defp default_for!(:erlang, _module), do: ExDoc.Language.Erlang
+
+  defp default_for!(language, module) do
+    raise ArgumentError,
+          "cannot generate docs for module #{inspect(module)}, reason: unsupported language (#{inspect(language)})"
   end
 end
