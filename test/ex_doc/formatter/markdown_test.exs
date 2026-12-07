@@ -208,6 +208,26 @@ defmodule ExDoc.Formatter.MarkdownTest do
              """
     end
 
+    test "links URL extras to their URL", %{tmp_dir: tmp_dir} = context do
+      config =
+        config(context,
+          extras: ["test/fixtures/README.md", {"Example", url: "https://example.com"}],
+          extra_section: "Guides"
+        )
+
+      generate(config)
+      content = File.read!(tmp_dir <> "/llms.txt")
+
+      assert content =~ """
+             ## Guides
+
+             - [README](readme.md)
+             - [Example](https://example.com)
+             """
+
+      refute File.exists?(tmp_dir <> "/example.md")
+    end
+
     test "when no extras exist", %{tmp_dir: tmp_dir} = context do
       config = config(context)
       generate(config)

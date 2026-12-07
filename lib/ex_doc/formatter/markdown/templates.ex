@@ -23,6 +23,12 @@ defmodule ExDoc.Formatter.MARKDOWN.Templates do
 
   def synopsis(_), do: nil
 
+  @doc """
+  Returns the link to the given node.
+  """
+  def link(%ExDoc.URLNode{url: url}), do: url
+  def link(node), do: URI.encode(node.id) <> ".md"
+
   EEx.function_from_file(
     :def,
     :module_template,
