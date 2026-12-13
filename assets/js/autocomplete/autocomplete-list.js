@@ -1,5 +1,6 @@
 import { getSuggestions } from './suggestions'
 import { isBlank, qs } from '../helpers'
+import autocompleteSuggestionsTemplate from '../handlebars/templates/autocomplete-suggestions.handlebars'
 
 export const AUTOCOMPLETE_CONTAINER_SELECTOR = '.autocomplete'
 export const AUTOCOMPLETE_SUGGESTION_LIST_SELECTOR = '.autocomplete-suggestions'
@@ -54,7 +55,7 @@ export function updateAutocompleteList (searchTerm) {
 
 // Updates list of suggestions inside the autocomplete.
 function renderSuggestions ({ term, suggestions }) {
-  const autocompleteContainerHtml = Handlebars.templates['autocomplete-suggestions']({ suggestions, term })
+  const autocompleteContainerHtml = autocompleteSuggestionsTemplate({ suggestions, term })
 
   const autocompleteContainer = qs(AUTOCOMPLETE_CONTAINER_SELECTOR)
   autocompleteContainer.innerHTML = autocompleteContainerHtml
@@ -78,8 +79,12 @@ export function selectedAutocompleteSuggestion () {
  * @param {Number} offset How much to move down (or up) the list.
  */
 export function moveAutocompleteSelection (offset) {
-  state.selectedIdx = newAutocompleteIndex(offset)
+  setAutocompleteSelection(newAutocompleteIndex(offset))
+}
 
+export function setAutocompleteSelection (index) {
+  state.selectedIdx = index
+  const suggestionList = qs(AUTOCOMPLETE_SUGGESTION_LIST_SELECTOR)
   const selectedElement = qs(`${AUTOCOMPLETE_SUGGESTION_SELECTOR}.selected`)
   const elementToSelect = qs(`${AUTOCOMPLETE_SUGGESTION_SELECTOR}[data-index="${state.selectedIdx}"]`)
 
@@ -91,7 +96,7 @@ export function moveAutocompleteSelection (offset) {
     elementToSelect.classList.add('selected')
     elementToSelect.scrollIntoView({ block: 'nearest' })
   } else {
-    qs(AUTOCOMPLETE_SUGGESTION_LIST_SELECTOR).scrollTop = 0
+    if (suggestionList) { suggestionList.scrollTop = 0 }
   }
 }
 

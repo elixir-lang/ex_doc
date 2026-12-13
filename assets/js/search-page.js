@@ -3,10 +3,14 @@
 import lunr from 'lunr'
 import { qs, escapeHtmlEntities, isBlank, getQueryParamByName, getProjectNameAndVersion } from './helpers'
 import { setSearchInputValue } from './search-bar'
-
-const EXCERPT_RADIUS = 80
+import searchResultsTemplate from './handlebars/templates/search-results.handlebars'
 
 const SEARCH_CONTAINER_SELECTOR = '#search'
+
+lunr.tokenizer.separator = /\s+/
+lunr.QueryLexer.termSeparator = /\s+/
+lunr.Pipeline.registerFunction(docTokenFunction, 'docTokenSplitter')
+lunr.Pipeline.registerFunction(docTrimmerFunction, 'docTrimmer')
 
 /**
  * Performs a full-text search within the documentation
@@ -14,8 +18,12 @@ const SEARCH_CONTAINER_SELECTOR = '#search'
  *
  * Activates only on the `/search.html` page.
  */
-export function initialize () {
-  if (window.location.pathname.endsWith('/search.html')) {
+
+window.addEventListener('exdoc:loaded', initialize)
+
+function initialize () {
+  const pathname = window.location.pathname
+  if (pathname.endsWith('/search.html') || pathname.endsWith('/search')) {
     const query = getQueryParamByName('q')
     search(query)
   }
@@ -31,9 +39,9 @@ async function search (value) {
 
     try {
       // We cannot match on atoms :foo because that would be considered
-      // a filter. So we escape all colons not preceeded by a word.
+      // a filter. So we escape all colons not preceded by a word.
       const fixedValue = value.replaceAll(/(\B|\\):/g, '\\:')
-      const results = searchResultsToDecoratedSearchNodes(index.search(fixedValue))
+      const results = searchResultsToDecoratedSearchItems(index.search(fixedValue))
       renderResults({ value, results })
     } catch (error) {
       renderResults({ value, errorMessage: error.message })
@@ -43,17 +51,11 @@ async function search (value) {
 
 function renderResults ({ value, results, errorMessage }) {
   const searchContainer = qs(SEARCH_CONTAINER_SELECTOR)
-  const resultsHtml = Handlebars.templates['search-results']({ value, results, errorMessage })
+  const resultsHtml = searchResultsTemplate({ value, results, errorMessage })
   searchContainer.innerHTML = resultsHtml
 }
 
 async function getIndex () {
-  // lunr by default splits on - but we don't want that.
-  lunr.tokenizer.separator = /\s+/
-  lunr.QueryLexer.termSeparator = /\s+/
-  lunr.Pipeline.registerFunction(docTokenFunction, 'docTokenSplitter')
-  lunr.Pipeline.registerFunction(docTrimmerFunction, 'docTrimmer')
-
   const cachedIndex = await loadIndex()
   if (cachedIndex) { return cachedIndex }
 
@@ -126,7 +128,7 @@ function b64decode (str) {
 }
 
 function indexStorageKey () {
-  return `idv4:${getProjectNameAndVersion()}`
+  return `idv5:${getProjectNameAndVersion()}`
 }
 
 function createIndex () {
@@ -141,8 +143,8 @@ function createIndex () {
     this.use(docTokenSplitter)
     this.use(docTrimmer)
 
-    searchData.items.forEach(searchNode => {
-      this.add(searchNode)
+    searchData.items.forEach(searchItem => {
+      this.add(searchItem)
     })
   })
 }
@@ -152,17 +154,64 @@ function docTokenSplitter (builder) {
 }
 
 function docTokenFunction (token) {
-  // Split on : . / _ - to make easier to partially match on function names.
-  // We split only when tokenizing, not when searching.
-  const tokens = token
-    .toString()
-    .split(/\:|\.|\/|_|-/)
-    .map(part => {
-      return token.clone().update(() => part)
-    })
+  // If we have something with an arity, we split on : . to make partial
+  // matches easier. We split only when tokenizing, not when searching.
+  // Below we use ExDoc.Markdown.to_ast/2 as an example.
+  const tokens = [token]
+  const arityRegex = /\/\d+$/
+  const namespaceRegex = /\:|\./
+  let toSplitWords = token.toString()
 
-  if (tokens.length > 1) {
-    return [...tokens, token]
+  // remove punctuation at start and end, except for !?
+  // at the end which can be part of the identifier itself
+  toSplitWords.replace(/^[.,;?!]+|[.,;]+$/g, '')
+
+  // clean up leading and trailing backticks
+  if (toSplitWords.startsWith('`') && toSplitWords.endsWith('`')) {
+    toSplitWords = toSplitWords.slice(1, -1)
+  }
+
+  if (arityRegex.test(toSplitWords)) {
+    const withoutArity = token
+      .toString()
+      .replace(arityRegex, '')
+
+    // This token represents ExDoc.Markdown.to_ast
+    tokens.push(token.clone().update(() => withoutArity))
+
+    // And now we get each part as token: ExDoc, Markdown, and to_ast
+    const parts = withoutArity.split(namespaceRegex)
+
+    if (parts.length > 1) {
+      for (const part of parts) {
+        tokens.push(token.clone().update(() => part))
+      }
+
+      // Let's also add to_ast/2
+      const lastWithArity = token.toString().split(namespaceRegex)
+      tokens.push(token.clone().update(() => lastWithArity[lastWithArity.length - 1]))
+    }
+
+    toSplitWords = parts[parts.length - 1]
+  } else if (toSplitWords.startsWith('@')) {
+    // If we have a module attribute, such as @foo_bar,
+    // also make it searchable as foo_bar
+    toSplitWords = toSplitWords.substring(1)
+    tokens.push(token.clone().update(() => toSplitWords))
+  } else if (toSplitWords.startsWith(':')) {
+    // allow searching for atoms without `:`
+    toSplitWords = toSplitWords.substring(1)
+    tokens.push(token.clone().update(() => toSplitWords))
+  }
+
+  // Now split the function name (or the token, if that's all we had),
+  // on _ or - (but we keep the original)
+  const words = toSplitWords.split(/\_|\-/)
+
+  if (words.length > 1) {
+    for (const word of words) {
+      tokens.push(token.clone().update(() => word))
+    }
   }
 
   return tokens
@@ -182,56 +231,72 @@ function docTrimmerFunction (token) {
   })
 }
 
-function searchResultsToDecoratedSearchNodes (results) {
+function searchResultsToDecoratedSearchItems (results) {
   return results
     // If the docs are regenerated without changing its version,
     // a reference may have been doc'ed false in the code but
     // still available in the cached index, so we skip it here.
-    .filter(result => getSearchNodeByRef(result.ref))
+    .filter(result => getSearchItemByRef(result.ref))
     .map(result => {
-      const searchNode = getSearchNodeByRef(result.ref)
+      const searchItem = getSearchItemByRef(result.ref)
       const metadata = result.matchData.metadata
       return {
-        ...searchNode,
+        ...searchItem,
         metadata,
-        excerpts: getExcerpts(searchNode, metadata)
+        excerpts: getExcerpts(searchItem, metadata)
       }
     })
 }
 
-function getSearchNodeByRef (ref) {
-  return searchData.items.find(searchNode => searchNode.ref === ref) || null
+function getSearchItemByRef (ref) {
+  return searchData.items.find(searchItem => searchItem.ref === ref) || null
 }
 
-function getExcerpts (searchNode, metadata) {
-  const { doc } = searchNode
+function getExcerpts (searchItem, metadata) {
+  const { doc } = searchItem
   const searchTerms = Object.keys(metadata)
 
-  const excerpts =
-    searchTerms
-      .filter(term => 'doc' in metadata[term])
-      .map(term => {
-        return metadata[term].doc.position
-          .map(([sliceStart, sliceLength]) => excerpt(doc, sliceStart, sliceLength))
-      })
-      .reduce((xs, ys) => xs.concat(ys), []) // flatten
-
-  if (excerpts.length === 0) {
-    const beginning = doc.slice(0, EXCERPT_RADIUS * 2) + (EXCERPT_RADIUS * 2 < doc.length ? '...' : '')
-    return [beginning]
-  }
-
-  return excerpts.slice(0, 1)
+  return [generateSnippet(doc, searchTerms)]
 }
 
-function excerpt (doc, sliceStart, sliceLength) {
-  const startPos = Math.max(sliceStart - EXCERPT_RADIUS, 0)
-  const endPos = Math.min(sliceStart + sliceLength + EXCERPT_RADIUS, doc.length)
-  return [
-    startPos > 0 ? '...' : '',
-    doc.slice(startPos, sliceStart),
-    '<em>' + escapeHtmlEntities(doc.slice(sliceStart, sliceStart + sliceLength)) + '</em>',
-    doc.slice(sliceStart + sliceLength, endPos),
-    endPos < doc.length ? '...' : ''
-  ].join('')
+function generateSnippet (doc, searchTerms) {
+  // Extract all paragraphs by splitting on both possible line endings
+  const paragraphsFromCRLF = doc.split('\r\n\r\n')
+  const paragraphs = paragraphsFromCRLF.flatMap(p => p.split('\n\n'))
+
+  // Get first usable paragraph (skip if starts with "#")
+  let firstParagraph
+  if (paragraphs.length >= 2) {
+    const first = paragraphs[0].trim()
+    if (first.startsWith('#')) {
+      firstParagraph = paragraphs[1]
+    } else {
+      firstParagraph = paragraphs[0]
+    }
+  } else if (paragraphs.length === 1) {
+    firstParagraph = paragraphs[0]
+  } else {
+    firstParagraph = doc
+  }
+
+  // Truncate to reasonable length (around 200 characters)
+  let truncated
+  if (firstParagraph.length > 200) {
+    truncated = firstParagraph.slice(0, 200) + '...'
+  } else {
+    truncated = firstParagraph
+  }
+
+  // Highlight search terms (case-insensitive)
+  let result = escapeHtmlEntities(truncated)
+  for (const term of searchTerms) {
+    if (term.trim() === '') continue
+
+    // Create a case-insensitive regex for the term
+    const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const regex = new RegExp(escapedTerm, 'gi')
+    result = result.replace(regex, match => `<em>${match}</em>`)
+  }
+
+  return result
 }

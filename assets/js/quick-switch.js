@@ -1,16 +1,57 @@
-import { debounce, qs, qsAll } from './helpers'
+import { debounce, el, qs, qsAll } from './helpers'
 import { openModal } from './modal'
+import quickSwitchModalBodyHtml from './handlebars/templates/quick-switch-modal-body.html'
+import { isEmbedded } from './globals'
 
 const HEX_DOCS_ENDPOINT = 'https://hexdocs.pm/%%'
+const OTP_DOCS_ENDPOINT = 'https://www.erlang.org/doc/apps/%%'
 const HEX_SEARCH_ENDPOINT = 'https://hex.pm/api/packages?search=name:%%*'
 const QUICK_SWITCH_LINK_SELECTOR = '.display-quick-switch'
 const QUICK_SWITCH_INPUT_SELECTOR = '#quick-switch-input'
 const QUICK_SWITCH_RESULTS_SELECTOR = '#quick-switch-results'
-const QUICK_SWITCH_RESULT_SELECTOR = '.quick-switch-result'
 const DEBOUNCE_KEYPRESS_TIMEOUT = 300
 const NUMBER_OF_SUGGESTIONS = 9
 
-// Core elixir packages to include in the autocomplete results
+const OTP_APPS = [
+  'erts',
+  'asn1',
+  'common_test',
+  'compiler',
+  'crypto',
+  'debugger',
+  'dialyzer',
+  'diameter',
+  'edoc',
+  'eldap',
+  'erl_interface',
+  'et',
+  'eunit',
+  'ftp',
+  'inets',
+  'jinterface',
+  'kernel',
+  'megaco',
+  'mnesia',
+  'observer',
+  'odbc',
+  'os_mon',
+  'parsetools',
+  'public_key',
+  'reltool',
+  'runtime_tools',
+  'sasl',
+  'snmp',
+  'ssh',
+  'ssl',
+  'stdlib',
+  'syntax_tools',
+  'tftp',
+  'tools',
+  'wx',
+  'xmerl'
+]
+
+// Core Elixir/OTP packages to include in the autocomplete results
 const STATIC_SEARCH_RESULTS = [
   'elixir',
   'eex',
@@ -19,7 +60,7 @@ const STATIC_SEARCH_RESULTS = [
   'iex',
   'logger',
   'mix'
-].map(name => ({ name }))
+].concat(OTP_APPS).map(name => ({ name }))
 
 const MIN_SEARCH_LENGTH = 2
 
@@ -31,15 +72,14 @@ const state = {
 /**
  * Initializes the quick switch modal.
  */
-export function initialize () {
-  addEventListeners()
+
+if (!isEmbedded) {
+  window.addEventListener('exdoc:loaded', initialize)
 }
 
-function addEventListeners () {
+function initialize () {
   qsAll(QUICK_SWITCH_LINK_SELECTOR).forEach(element => {
-    element.addEventListener('click', event => {
-      openQuickSwitchModal()
-    })
+    element.addEventListener('click', openQuickSwitchModal)
   })
 }
 
@@ -47,7 +87,7 @@ function handleKeyDown (event) {
   if (event.key === 'Enter') {
     const packageSlug = event.target.value
 
-    quickSwitchToPackage(packageSlug)
+    quickSwitchToAppDocs(packageSlug)
     event.preventDefault()
   } else if (event.key === 'ArrowUp') {
     moveAutocompleteSelection(-1)
@@ -74,13 +114,12 @@ function handleInput (event) {
  */
 export function openQuickSwitchModal () {
   openModal({
-    title: 'Search HexDocs package',
-    body: Handlebars.templates['quick-switch-modal-body']()
+    title: 'Go to package docs',
+    body: quickSwitchModalBodyHtml
   })
 
-  qs(QUICK_SWITCH_INPUT_SELECTOR).focus()
-
   const quickSwitchInput = qs(QUICK_SWITCH_INPUT_SELECTOR)
+  quickSwitchInput.focus()
   quickSwitchInput.addEventListener('keydown', handleKeyDown)
   quickSwitchInput.addEventListener('input', handleInput)
 
@@ -89,27 +128,34 @@ export function openQuickSwitchModal () {
 }
 
 /**
- * Navigate to a package on HexDocs.
+ * Navigate to application docs.
+ *
  * If an autocomplete entry is selected, it will be used instead of the input text.
  *
- * @param {String} packageSlug The searched package name
+ * @param {String} name The searched application name
  */
-function quickSwitchToPackage (packageSlug) {
+function quickSwitchToAppDocs (name) {
   if (state.selectedIdx === null) {
-    navigateToHexDocPackage(packageSlug)
+    navigateToAppDocs(name)
   } else {
     const selectedResult = state.autocompleteResults[state.selectedIdx]
-    navigateToHexDocPackage(selectedResult.name)
+    navigateToAppDocs(selectedResult.name)
   }
 }
 
 /**
- * Navigates to HexDocs of a specific package.
+ * Navigates to app docs.
  *
- * @param {String} packageSlug The package name to navigate to
+ * For Hex packages and Elixir apps go to hexdocs.pm. For OTP apps, erlang.org/doc.
+ *
+ * @param {String} app The application name to navigate to
  */
-function navigateToHexDocPackage (packageSlug) {
-  window.location = HEX_DOCS_ENDPOINT.replace('%%', packageSlug.toLowerCase())
+function navigateToAppDocs (app) {
+  if (OTP_APPS.includes(app.toLowerCase())) {
+    window.location = OTP_DOCS_ENDPOINT.replace('%%', app.toLowerCase())
+  } else {
+    window.location = HEX_DOCS_ENDPOINT.replace('%%', app.toLowerCase())
+  }
 }
 
 const debouncedQueryForAutocomplete = debounce(queryForAutocomplete, DEBOUNCE_KEYPRESS_TIMEOUT)
@@ -130,24 +176,18 @@ function queryForAutocomplete (packageSlug) {
         // Only render results if the search string is still long enough
         const currentTerm = qs(QUICK_SWITCH_INPUT_SELECTOR).value
         if (currentTerm.length >= MIN_SEARCH_LENGTH) {
-          renderResults({ results: state.autocompleteResults })
+          renderResults(state.autocompleteResults)
         }
       }
     })
 }
 
-function renderResults ({ results }) {
-  const resultsContainer = qs(QUICK_SWITCH_RESULTS_SELECTOR)
-  const resultsHtml = Handlebars.templates['quick-switch-results']({ results })
-  resultsContainer.innerHTML = resultsHtml
-
-  qsAll(QUICK_SWITCH_RESULT_SELECTOR).forEach(result => {
-    result.addEventListener('click', event => {
-      const index = result.getAttribute('data-index')
-      const selectedResult = state.autocompleteResults[index]
-      navigateToHexDocPackage(selectedResult.name)
-    })
-  })
+function renderResults (results) {
+  qs(QUICK_SWITCH_RESULTS_SELECTOR).replaceChildren(...results.map(({name}, index) => {
+    const resultEl = el('div', {class: 'quick-switch-result', 'data-index': index}, [name])
+    resultEl.addEventListener('click', () => navigateToAppDocs(name))
+    return resultEl
+  }))
 }
 
 /**

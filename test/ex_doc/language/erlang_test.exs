@@ -1,8 +1,26 @@
 defmodule ExDoc.Language.ErlangTest do
   # ExDoc.Refs is global
   use ExUnit.Case, async: false
-
   import TestHelper
+
+  setup_all c do
+    # erlang_bar is shared across all tests.
+    # Each test defines an erlang_foo for their specific purposes.
+    :code.purge(:erlang_bar)
+
+    c
+    |> Map.put(:tmp_dir, "test/tmp/#{inspect(__MODULE__)}")
+    |> erlc(:erlang_bar, """
+    -module(erlang_bar).
+    -export([bar/0, nil/0]).
+    -export_type([t/0]).
+    -type t() :: atom().
+    nil() -> [].
+    bar() -> ok.
+    """)
+
+    :ok
+  end
 
   @moduletag :otp_has_docs
   @moduletag :tmp_dir
@@ -15,12 +33,12 @@ defmodule ExDoc.Language.ErlangTest do
 
     test "current module", c do
       assert autolink_edoc("{@link erlang_foo}", c, current_module: :erlang_foo) ==
-               ~s|<a href="erlang_foo.html#content"><code>erlang_foo</code></a>|
+               ~s|<a href="erlang_foo.html"><code>erlang_foo</code></a>|
     end
 
     test "OTP module", c do
       assert autolink_edoc("{@link array}", c) ==
-               ~s|<a href="https://www.erlang.org/doc/man/array.html"><code>array</code></a>|
+               ~s|<a href="https://www.erlang.org/doc/apps/stdlib/array.html"><code>array</code></a>|
     end
 
     test "OTP module when generating OTP docs", c do
@@ -30,7 +48,7 @@ defmodule ExDoc.Language.ErlangTest do
 
     test "app module", c do
       assert autolink_edoc("{@link //stdlib/array}", c) ==
-               ~s|<a href="https://www.erlang.org/doc/man/array.html"><code>array</code></a>|
+               ~s|<a href="https://www.erlang.org/doc/apps/stdlib/array.html"><code>array</code></a>|
     end
 
     @tag warnings: :send
@@ -56,20 +74,20 @@ defmodule ExDoc.Language.ErlangTest do
         {:a, [href: "array#anchor", rel: "https://erlang.org/doc/link/seeerl"],
          [{:code, [], ["array"], %{}}], %{}}
 
-      assert do_autolink_doc(ast) ==
-               ~s|<a href="https://www.erlang.org/doc/man/array.html#anchor"><code>array</code></a>|
+      assert autolink(ast) ==
+               ~s|<a href="https://www.erlang.org/doc/apps/stdlib/array.html#anchor"><code>array</code></a>|
 
       ast =
         {:a, [href: "stdlib:array#anchor", rel: "https://erlang.org/doc/link/seeerl"],
          [{:code, [], ["array"], %{}}], %{}}
 
-      assert do_autolink_doc(ast) ==
-               ~s|<a href="https://www.erlang.org/doc/man/array.html#anchor"><code>array</code></a>|
+      assert autolink(ast) ==
+               ~s|<a href="https://www.erlang.org/doc/apps/stdlib/array.html#anchor"><code>array</code></a>|
     end
 
     test "custom text", c do
       assert autolink_edoc("{@link array. The <code>array</code> module}", c) ==
-               ~s|<a href="https://www.erlang.org/doc/man/array.html">The <code>array</code> module</a>|
+               ~s|<a href="https://www.erlang.org/doc/apps/stdlib/array.html">The <code>array</code> module</a>|
     end
 
     test "local function", c do
@@ -84,7 +102,7 @@ defmodule ExDoc.Language.ErlangTest do
 
     test "OTP function", c do
       assert autolink_edoc("{@link array:new/0}", c) ==
-               ~s|<a href="https://www.erlang.org/doc/man/array.html#new-0"><code>array:new/0</code></a>|
+               ~s|<a href="https://www.erlang.org/doc/apps/stdlib/array.html#new/0"><code>array:new/0</code></a>|
     end
 
     test "OTP function when generating OTP docs", c do
@@ -99,15 +117,13 @@ defmodule ExDoc.Language.ErlangTest do
 
     test "ERTS function", c do
       assert autolink_edoc("{@link zlib:gunzip/1}", c) ==
-               ~s|<a href="https://www.erlang.org/doc/man/zlib.html#gunzip-1"><code>zlib:gunzip/1</code></a>|
+               ~s|<a href="https://www.erlang.org/doc/apps/erts/zlib.html#gunzip/1"><code>zlib:gunzip/1</code></a>|
     end
 
     test "app function", c do
       assert autolink_edoc("{@link //stdlib/array:new/0}", c) ==
-               ~s|<a href="https://www.erlang.org/doc/man/array.html#new-0"><code>array:new/0</code></a>|
+               ~s|<a href="https://www.erlang.org/doc/apps/stdlib/array.html#new/0"><code>array:new/0</code></a>|
     end
-
-    # TODO: test callbacks. No support in EDoc, use :docgen_xml_to_chunks.
 
     test "external function", c do
       assert autolink_edoc("{@link 'Elixir.EarmarkParser':as_ast/2}", c) ==
@@ -126,12 +142,12 @@ defmodule ExDoc.Language.ErlangTest do
 
     test "OTP type", c do
       assert autolink_edoc("{@link array:array()}", c) ==
-               ~s|<a href="https://www.erlang.org/doc/man/array.html#type-array"><code>array:array()</code></a>|
+               ~s|<a href="https://www.erlang.org/doc/apps/stdlib/array.html#t:array/0"><code>array:array()</code></a>|
     end
 
     test "app type", c do
       assert autolink_edoc("{@link //stdlib/array:array()}", c) ==
-               ~s|<a href="https://www.erlang.org/doc/man/array.html#type-array"><code>array:array()</code></a>|
+               ~s|<a href="https://www.erlang.org/doc/apps/stdlib/array.html#t:array/0"><code>array:array()</code></a>|
     end
 
     @myList (if :erlang.system_info(:otp_release) >= ~c"27" do
@@ -144,21 +160,21 @@ defmodule ExDoc.Language.ErlangTest do
       assert autolink_edoc("{@type myList(X). A special kind of lists ...}", c,
                extra_foo_code: "-export_type([myList/0]).\n-type myList() :: term().\n%% A type"
              ) ==
-               ~s|<code><a href=\"##{@myList}\">myList</a>(X)</code>|
+               ~s|<code><a href="##{@myList}">myList</a>(X)</code>|
     end
 
     test "abstract types - description+dot", c do
       assert autolink_edoc("{@type myList(X, Y).}", c,
                extra_foo_code: "-export_type([myList/0]).\n-type myList() :: term().\n%% A type"
              ) ==
-               ~s|<code><a href=\"##{@myList}\">myList</a>(X, Y)</code>|
+               ~s|<code><a href="##{@myList}">myList</a>(X, Y)</code>|
     end
 
     test "abstract types - no description", c do
       assert autolink_edoc("{@type myList()}", c,
                extra_foo_code: "-export_type([myList/0]).\n-type myList() :: term().\n%% A type"
              ) ==
-               ~s|<code><a href=\"##{@myList}\">myList()</a></code>|
+               ~s|<code><a href="##{@myList}">myList()</a></code>|
     end
   end
 
@@ -228,12 +244,12 @@ defmodule ExDoc.Language.ErlangTest do
 
     test "m:module in module code", c do
       assert autolink_doc("`m:erlang_bar`", c) ==
-               ~s|<a href=\"erlang_bar.html\"><code class="inline">erlang_bar</code></a>|
+               ~s|<a href="erlang_bar.html"><code class="inline">erlang_bar</code></a>|
     end
 
     test "m:module with anchor in module code", c do
       assert autolink_doc("`m:erlang_bar#anchor`", c) ==
-               ~s|<a href=\"erlang_bar.html#anchor\"><code class="inline">erlang_bar</code></a>|
+               ~s|<a href="erlang_bar.html#anchor"><code class="inline">erlang_bar</code></a>|
     end
 
     test "invalid m:module in module code", c do
@@ -243,28 +259,28 @@ defmodule ExDoc.Language.ErlangTest do
 
     test "module in module code reference", c do
       assert autolink_doc("[`erlang_bar`](`erlang_bar`)", c) ==
-               ~s|<a href=\"erlang_bar.html\"><code class="inline">erlang_bar</code></a>|
+               ~s|<a href="erlang_bar.html"><code class="inline">erlang_bar</code></a>|
     end
 
     test "remote module with anchor in module code reference", c do
       assert autolink_doc("[`erlang_bar`](`erlang_bar#anchor`)", c) ==
-               ~s|<a href=\"erlang_bar.html#anchor\"><code class="inline">erlang_bar</code></a>|
+               ~s|<a href="erlang_bar.html#anchor"><code class="inline">erlang_bar</code></a>|
 
       assert autolink_doc("[`erlang_bar`](`m:erlang_bar#anchor`)", c) ==
-               ~s|<a href=\"erlang_bar.html#anchor\"><code class="inline">erlang_bar</code></a>|
+               ~s|<a href="erlang_bar.html#anchor"><code class="inline">erlang_bar</code></a>|
     end
 
     test "own module with anchor in module code reference", c do
       assert autolink_doc("[`erlang_foo`](`erlang_foo#anchor`)", c) ==
-               ~s|<a href=\"erlang_foo.html#anchor\"><code class="inline">erlang_foo</code></a>|
+               ~s|<a href="erlang_foo.html#anchor"><code class="inline">erlang_foo</code></a>|
 
       assert autolink_doc("[`erlang_foo`](`m:erlang_foo#anchor`)", c) ==
-               ~s|<a href=\"erlang_foo.html#anchor\"><code class="inline">erlang_foo</code></a>|
+               ~s|<a href="erlang_foo.html#anchor"><code class="inline">erlang_foo</code></a>|
     end
 
     test "function in module code", c do
       assert autolink_doc("`foo/0`", c) ==
-               ~s|<a href=\"#foo/0\"><code class="inline">foo/0</code></a>|
+               ~s|<a href="#foo/0"><code class="inline">foo/0</code></a>|
     end
 
     test "function in module ref", c do
@@ -312,7 +328,7 @@ defmodule ExDoc.Language.ErlangTest do
 
     test "function in module autoimport using slash", c do
       assert autolink_doc("`node/0`", c) ==
-               ~s|<a href="https://www.erlang.org/doc/man/erlang.html#node-0"><code class="inline">node/0</code></a>|
+               ~s|<a href="https://www.erlang.org/doc/apps/erts/erlang.html#node/0"><code class="inline">node/0</code></a>|
     end
 
     test "type in module autoimport", c do
@@ -322,7 +338,7 @@ defmodule ExDoc.Language.ErlangTest do
 
     test "type in module autoimport using slash", c do
       assert autolink_doc("`t:integer/0`", c) ==
-               ~s|<a href="https://www.erlang.org/doc/man/erlang.html#type-integer"><code class="inline">integer/0</code></a>|
+               ~s|<a href="https://www.erlang.org/doc/apps/erts/erlang.html#t:integer/0"><code class="inline">integer/0</code></a>|
     end
 
     test "bad function in module code", c do
@@ -337,16 +353,18 @@ defmodule ExDoc.Language.ErlangTest do
 
     test "linking to auto-imported nil works", c do
       assert autolink_doc("[`[]`](`t:nil/0`)", c) ==
-               ~s|<a href="https://www.erlang.org/doc/man/erlang.html#type-nil"><code class="inline">[]</code></a>|
+               ~s|<a href="https://www.erlang.org/doc/apps/erts/erlang.html#t:nil/0"><code class="inline">[]</code></a>|
     end
 
     test "linking to local nil works", c do
-      assert autolink_doc(
-               "[`[]`](`t:nil/0`)",
-               c,
-               extra_foo_code: "-export_type([nil/0]).\n-type nil() :: [].\n"
-             ) ==
-               ~s|<a href="#t:nil/0"><code class="inline">[]</code></a>|
+      if :erlang.system_info(:otp_release) >= ~c"26" do
+        assert autolink_doc(
+                 "[`[]`](`t:nil/0`)",
+                 c,
+                 extra_foo_code: "-export_type([nil/0]).\n-type nil() :: [].\n"
+               ) ==
+                 ~s|<a href="#t:nil/0"><code class="inline">[]</code></a>|
+      end
     end
 
     test "linking to local nil function works", c do
@@ -361,8 +379,7 @@ defmodule ExDoc.Language.ErlangTest do
     test "linking to exported nil function works", c do
       assert autolink_doc(
                "[`nil`](`erlang_bar:nil/0`)",
-               c,
-               extra_bar_code: "-export([nil/0]).\nnil() -> [].\n"
+               c
              ) ==
                ~s|<a href="erlang_bar.html#nil/0"><code class="inline">nil</code></a>|
     end
@@ -399,6 +416,23 @@ defmodule ExDoc.Language.ErlangTest do
                c
              ) ==
                ~s|<a href="https://foolib.com/extra.xhtml">extra</a>|
+    end
+
+    test "linking to extra otp docs works", c do
+      assert autolink_doc(
+               "[Unicode usage](`e:stdlib:unicode_usage.md`)",
+               c
+             ) ==
+               ~s|<a href="https://www.erlang.org/doc/apps/stdlib/unicode_usage.html">Unicode usage</a>|
+    end
+
+    test "linking to extra umbrella docs works", c do
+      assert autolink_doc(
+               "[Unicode usage](`e:stdlib:unicode_usage.md`)",
+               c,
+               apps: [:stdlib]
+             ) ==
+               ~s|<a href="stdlib/unicode_usage.html">Unicode usage</a>|
     end
 
     test "anchor", c do
@@ -479,6 +513,28 @@ defmodule ExDoc.Language.ErlangTest do
              ) =~ ~r/documentation references "e:extra.md" but it is invalid/
     end
 
+    test "linking to unknown application does not work", c do
+      assert warn(
+               fn ->
+                 assert autolink_doc("[extra](`e:barlib:extra.md`)", c) ==
+                          ~s|<a href="https://hexdocs.pm/barlib/extra.html">extra</a>|
+               end,
+               line: nil
+             ) =~
+               ~r/documentation references "e:barlib:extra.md" but barlib cannot be found/
+    end
+
+    test "linking to unknown application with anchor does not work", c do
+      assert warn(
+               fn ->
+                 assert autolink_doc("[extra](`e:barlib:extra.md#anchor`)", c) ==
+                          ~s|<a href="https://hexdocs.pm/barlib/extra.html#anchor">extra</a>|
+               end,
+               line: nil
+             ) =~
+               ~r/documentation references "e:barlib:extra.md#anchor" but barlib cannot be found/
+    end
+
     test "filtered module", c do
       opts = [filtered_modules: [%ExDoc.ModuleNode{module: :lists, id: "lists"}]]
 
@@ -500,13 +556,13 @@ defmodule ExDoc.Language.ErlangTest do
 
   describe "autolink_doc/2 for extra" do
     test "function", c do
-      assert autolink_extra("`erlang_foo:foo/0`", c) ==
-               ~s|<a href="erlang_foo.html#foo/0"><code class="inline">erlang_foo:foo/0</code></a>|
+      assert autolink_extra("`erlang_bar:bar/0`", c) ==
+               ~s|<a href="erlang_bar.html#bar/0"><code class="inline">erlang_bar:bar/0</code></a>|
     end
 
     test "OTP function", c do
       assert autolink_extra("`lists:reverse/1`", c) ==
-               ~s|<a href="https://www.erlang.org/doc/man/lists.html#reverse-1"><code class="inline">lists:reverse/1</code></a>|
+               ~s|<a href="https://www.erlang.org/doc/apps/stdlib/lists.html#reverse/1"><code class="inline">lists:reverse/1</code></a>|
     end
 
     test "type", c do
@@ -516,17 +572,17 @@ defmodule ExDoc.Language.ErlangTest do
 
     test "OTP type", c do
       assert autolink_extra("`t:array:array/0`", c) ==
-               ~s|<a href="https://www.erlang.org/doc/man/array.html#type-array"><code class="inline">array:array/0</code></a>|
+               ~s|<a href="https://www.erlang.org/doc/apps/stdlib/array.html#t:array/0"><code class="inline">array:array/0</code></a>|
     end
 
     test "module", c do
-      assert autolink_extra("`m:erlang_foo`", c) ==
-               ~s|<a href="erlang_foo.html"><code class="inline">erlang_foo</code></a>|
+      assert autolink_extra("`m:erlang_bar`", c) ==
+               ~s|<a href="erlang_bar.html"><code class="inline">erlang_bar</code></a>|
     end
 
     test "OTP module", c do
       assert autolink_extra("`m:rpc`", c) ==
-               ~s|<a href="https://www.erlang.org/doc/man/rpc.html"><code class="inline">rpc</code></a>|
+               ~s|<a href="https://www.erlang.org/doc/apps/kernel/rpc.html"><code class="inline">rpc</code></a>|
     end
 
     test "bad module function", c do
@@ -647,9 +703,9 @@ defmodule ExDoc.Language.ErlangTest do
 
     test "spec when fun is called record", c do
       assert autolink_spec("-spec record(module()) -> [[{module(), atom()}]].", c) ==
-               ~s|record(<a href="https://www.erlang.org/doc/man/erlang.html#type-module">module</a>())| <>
-                 ~s| -> [[{<a href="https://www.erlang.org/doc/man/erlang.html#type-module">module</a>(),| <>
-                 ~s| <a href="https://www.erlang.org/doc/man/erlang.html#type-atom">atom</a>()}]].|
+               ~s|record(<a href="https://www.erlang.org/doc/apps/erts/erlang.html#t:module/0">module</a>())| <>
+                 ~s| -> [[{<a href="https://www.erlang.org/doc/apps/erts/erlang.html#t:module/0">module</a>(),| <>
+                 ~s| <a href="https://www.erlang.org/doc/apps/erts/erlang.html#t:atom/0">atom</a>()}]].|
     end
 
     test "callback", c do
@@ -672,6 +728,13 @@ defmodule ExDoc.Language.ErlangTest do
                ~s|foo(X, Y)|
     end
 
+    if System.otp_release() >= "28" do
+      test "nominal", c do
+        assert autolink_spec("-nominal foo() :: t().", c) ==
+                 ~s|foo() :: <a href="#t:t/0">t</a>().|
+      end
+    end
+
     test "tuple", c do
       assert autolink_spec(~S"-spec foo() -> {ok, t()}.", c) ==
                ~s|foo() -> {ok, <a href="#t:t/0">t</a>()}.|
@@ -687,7 +750,7 @@ defmodule ExDoc.Language.ErlangTest do
                ~S"-spec foo() -> #{atom() := sets:set(integer()), float() => t()}.",
                c
              ) ==
-               ~S|foo() -> #{<a href="https://www.erlang.org/doc/man/erlang.html#type-atom">atom</a>() := <a href="https://www.erlang.org/doc/man/sets.html#type-set">sets:set</a>(<a href="https://www.erlang.org/doc/man/erlang.html#type-integer">integer</a>()), <a href="https://www.erlang.org/doc/man/erlang.html#type-float">float</a>() => <a href="#t:t/0">t</a>()}.|
+               ~S|foo() -> #{<a href="https://www.erlang.org/doc/apps/erts/erlang.html#t:atom/0">atom</a>() := <a href="https://www.erlang.org/doc/apps/stdlib/sets.html#t:set/1">sets:set</a>(<a href="https://www.erlang.org/doc/apps/erts/erlang.html#t:integer/0">integer</a>()), <a href="https://www.erlang.org/doc/apps/erts/erlang.html#t:float/0">float</a>() => <a href="#t:t/0">t</a>()}.|
     end
 
     test "vars", c do
@@ -707,12 +770,12 @@ defmodule ExDoc.Language.ErlangTest do
 
     test "record - one field", c do
       assert autolink_spec(~s"-spec foo() -> #x{x :: atom()} | t().", c) ==
-               ~s[foo() -> #x{x :: <a href="https://www.erlang.org/doc/man/erlang.html#type-atom">atom</a>()} | <a href="#t:t/0">t</a>().]
+               ~s[foo() -> #x{x :: <a href="https://www.erlang.org/doc/apps/erts/erlang.html#t:atom/0">atom</a>()} | <a href="#t:t/0">t</a>().]
     end
 
     test "record - two fields", c do
       assert autolink_spec(~s"-spec foo() -> #x{x :: atom(), y :: sets:set(integer())} | t().", c) ==
-               ~s[foo() -> #x{x :: <a href="https://www.erlang.org/doc/man/erlang.html#type-atom">atom</a>(), y :: <a href="https://www.erlang.org/doc/man/sets.html#type-set">sets:set</a>(<a href="https://www.erlang.org/doc/man/erlang.html#type-integer">integer</a>())} | <a href="#t:t/0">t</a>().]
+               ~s[foo() -> #x{x :: <a href="https://www.erlang.org/doc/apps/erts/erlang.html#t:atom/0">atom</a>(), y :: <a href="https://www.erlang.org/doc/apps/stdlib/sets.html#t:set/1">sets:set</a>(<a href="https://www.erlang.org/doc/apps/erts/erlang.html#t:integer/0">integer</a>())} | <a href="#t:t/0">t</a>().]
     end
 
     test "record - two fields, known types", c do
@@ -730,6 +793,11 @@ defmodule ExDoc.Language.ErlangTest do
                ~s[foo() -> 1..255 | <a href="#t:t/0">t</a>().]
     end
 
+    test "integer unary", c do
+      assert autolink_spec(~s"-spec f(LimitedInteger :: +1 | -1) -> t().", c) ==
+               ~s[f(LimitedInteger :: +1 | -1) -> <a href="#t:t/0">t</a>().]
+    end
+
     test "function - any", c do
       assert autolink_spec(~s"-spec foo() -> fun() | t().", c) ==
                ~s[foo() -> fun() | <a href="#t:t/0">t</a>().]
@@ -738,6 +806,20 @@ defmodule ExDoc.Language.ErlangTest do
     test "function - any arity", c do
       assert autolink_spec(~s"-spec foo() -> fun((...) -> t()) | erlang_bar:t().", c) ==
                ~s[foo() -> fun((...) -> <a href="#t:t/0">t</a>()) | <a href="erlang_bar.html#t:t/0">erlang_bar:t</a>().]
+
+      if Version.match?(System.version(), ">= 1.18.0-rc") do
+        assert autolink_spec(~s"-type foo() :: fun((...) -> any()) | [any()].", c) ==
+                 "foo() :: fun((...) -> <a href=\"https://www.erlang.org/doc/apps/erts/erlang.html#t:any/0\">any</a>()) | " <>
+                   "[<a href=\"https://www.erlang.org/doc/apps/erts/erlang.html#t:any/0\">any</a>()]."
+      end
+    end
+
+    test "function - specific arity", c do
+      assert autolink_spec(~s"-spec foo() -> fun((t()) -> t()) | erlang_bar:t().", c) ==
+               ~s[foo() -> fun((<a href="#t:t/0">t</a>()) -> <a href="#t:t/0">t</a>()) | <a href="erlang_bar.html#t:t/0">erlang_bar:t</a>().]
+
+      assert autolink_spec(~s"-spec foo() -> fun((t(), t()) -> t()) | erlang_bar:t().", c) ==
+               ~s[foo() -> fun((<a href="#t:t/0">t</a>(), <a href="#t:t/0">t</a>()) -> <a href="#t:t/0">t</a>()) | <a href="erlang_bar.html#t:t/0">erlang_bar:t</a>().]
     end
 
     test "local type", c do
@@ -752,12 +834,12 @@ defmodule ExDoc.Language.ErlangTest do
 
     test "OTP type", c do
       assert autolink_spec(~S"-spec foo() -> sets:set().", c) ==
-               ~s|foo() -> <a href="https://www.erlang.org/doc/man/sets.html#type-set">sets:set</a>().|
+               ~s|foo() -> <a href="https://www.erlang.org/doc/apps/stdlib/sets.html#t:set/0">sets:set</a>().|
     end
 
     test "OTP private type", c do
       assert autolink_spec(~S"-spec foo() -> array:array_indx().", c) ==
-               ~s|foo() -> <a href="https://www.erlang.org/doc/man/array.html#type-array_indx">array:array_indx</a>().|
+               ~s|foo() -> <a href="https://www.erlang.org/doc/apps/stdlib/array.html#t:array_indx/0">array:array_indx</a>().|
     end
 
     test "skip typespec name", c do
@@ -783,34 +865,29 @@ defmodule ExDoc.Language.ErlangTest do
     test "bad remote type", c do
       assert warn(fn ->
                assert autolink_spec(~S"-spec foo() -> bad:bad(atom()).", c, warnings: :send) ==
-                        ~s|foo() -> bad:bad(<a href="https://www.erlang.org/doc/man/erlang.html#type-atom">atom</a>()).|
+                        ~s|foo() -> bad:bad(<a href="https://www.erlang.org/doc/apps/erts/erlang.html#t:atom/0">atom</a>()).|
              end) =~ ~s|references type "bad:bad/1" but it is undefined or private|
     end
   end
 
-  defp autolink_spec(binary, c, opts \\ []) when is_binary(binary) do
-    fixtures(c, "")
-
-    opts =
+  defp autolink_spec(binary, _c, opts \\ []) when is_binary(binary) do
+    config =
       opts
-      |> Keyword.put_new(:current_module, :erlang_foo)
-      |> Keyword.put_new(:current_kfa, {:function, :foo, 1})
+      |> Keyword.put_new(:current_module, :erlang_bar)
+      |> Keyword.put_new(:current_kfa, {:function, :bar, 1})
+      |> then(&struct!(ExDoc.Autolink, &1))
 
     {:ok, tokens, _} = :erl_scan.string(String.to_charlist(binary))
     {:ok, ast} = :erl_parse.parse_form(tokens)
     ast = put_elem(ast, 1, :erl_anno.set_file(~c"test.erl", elem(ast, 1)))
-    ExDoc.Language.Erlang.autolink_spec(ast, opts)
+    ExDoc.Language.Erlang.autolink_spec(ast, config)
   end
 
   defp autolink_extra(text, c) do
-    # Markdown is usually not valid EDoc
-    fixtures(c, "")
-
-    [{:p, _, [ast], _}] = ExDoc.Markdown.to_ast(text, [])
-
+    [{:p, _, [ast], _}] = ExDoc.Markdown.to_ast(text, markdown_processor: ExDoc.Markdown.Earmark)
     opts = c |> Map.take([:warnings]) |> Enum.to_list()
 
-    do_autolink_doc(
+    autolink(
       ast,
       [current_module: nil, file: nil, module_id: nil, file: "extra.md"] ++ opts
     )
@@ -821,14 +898,13 @@ defmodule ExDoc.Language.ErlangTest do
     fixtures(c, "", opts)
 
     ast =
-      case ExDoc.Markdown.to_ast(text, []) do
+      case ExDoc.Markdown.to_ast(text, markdown_processor: ExDoc.Markdown.Earmark) do
         [{:p, _, ast, _}] -> ast
         ast -> ast
       end
 
     opts = Keyword.merge(opts, c |> Map.take([:warnings]) |> Enum.to_list())
-
-    do_autolink_doc(ast, opts)
+    autolink(ast, opts)
   end
 
   defp autolink_edoc(doc, c, opts \\ []) do
@@ -842,7 +918,7 @@ defmodule ExDoc.Language.ErlangTest do
     html =
       doc
       |> ExDoc.DocAST.parse!("application/erlang+html")
-      |> do_autolink_doc(opts)
+      |> autolink(opts)
 
     # OTP 27 wraps edoc in <p></p>
     html
@@ -850,8 +926,8 @@ defmodule ExDoc.Language.ErlangTest do
     |> String.trim_trailing("</p>")
   end
 
-  defp do_autolink_doc(doc, opts \\ []) do
-    opts =
+  defp autolink(doc, opts \\ []) do
+    config =
       opts
       |> Keyword.put(:language, ExDoc.Language.Erlang)
       |> Keyword.put_new(:warnings, :raise)
@@ -859,11 +935,12 @@ defmodule ExDoc.Language.ErlangTest do
       |> Keyword.put_new(:file, "erlang_foo.erl")
       |> Keyword.put_new(:module_id, "erlang_foo")
       |> Keyword.put_new(:deps, foolib: "https://foolib.com")
-      |> Keyword.drop([:extra_foo_code, :extra_bar_code])
+      |> Keyword.drop([:extra_foo_code])
+      |> then(&struct!(ExDoc.Autolink, &1))
 
     doc
-    |> ExDoc.Language.Erlang.autolink_doc(opts)
-    |> ExDoc.DocAST.to_string()
+    |> ExDoc.Language.Erlang.autolink_doc(config)
+    |> ExDoc.DocAST.to_html()
   end
 
   defp warn(fun, md \\ []) when is_function(fun, 0) do
@@ -881,9 +958,8 @@ defmodule ExDoc.Language.ErlangTest do
     message
   end
 
-  defp fixtures(c, doc, opts \\ []) do
+  defp fixtures(c, doc, opts) do
     :code.purge(:erlang_foo)
-    :code.purge(:erlang_bar)
 
     erlc(c, :erlang_foo, """
     %% @doc
@@ -895,15 +971,6 @@ defmodule ExDoc.Language.ErlangTest do
     -type opaque_t() :: atom().
     #{opts[:extra_foo_code]}
     foo() -> ok.
-    """)
-
-    erlc(c, :erlang_bar, """
-    -module(erlang_bar).
-    -export([bar/0]).
-    -export_type([t/0]).
-    -type t() :: atom().
-    #{opts[:extra_bar_code]}
-    bar() -> ok.
     """)
   end
 end

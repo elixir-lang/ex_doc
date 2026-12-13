@@ -1,37 +1,16 @@
-.content-inner blockquote:is(.warning, .error, .info, .neutral, .tip) {
-  color: var(--black);
-  border-radius: 10px;
-  border-left: 0;
+/* See general.css for base admonition styles - they are shared with blockquote */
+
+.content-inner section.admonition {
+  border-radius: var(--borderRadius-base);
 }
 
-.content-inner blockquote.warning {
-  background-color: var(--warningBackground);
-}
-
-.content-inner blockquote.error {
-  background-color: var(--errorBackground);
-}
-
-.content-inner blockquote.info {
-  background-color: var(--infoBackground);
-}
-
-.content-inner blockquote.neutral {
-  background-color: var(--neutralBackground);
-}
-
-.content-inner blockquote.tip {
-  background-color: var(--tipBackground);
-}
-
-.content-inner blockquote :is(h3, h4):is(.warning, .error, .info, .neutral, .tip) {
+.content-inner section.admonition > .admonition-title {
   color: var(--contrast);
-  margin: 0 -1.2rem;
-  padding: .7rem 1.2rem .7rem 3.3rem;
+  padding-left: 2.2rem;
   font-weight: 700;
   font-style: normal;
 }
-.content-inner blockquote :is(h3, h4):is(.warning, .error, .info, .neutral, .tip)::before {
+.content-inner section.admonition > .admonition-title::before {
   color: var(--contrast);
   position: absolute;
   left: 1rem;
@@ -42,85 +21,109 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-.content-inner blockquote :is(h3, h4).warning {
-  background-color: var(--warningHeadingBackground);
-  color: var(--warningHeading);
-}
-.content-inner blockquote :is(h3, h4).warning::before {
-  content: var(--icon-error-warning);
-  color: var(--warningHeading);
+.content-inner section.admonition {
+  &.warning {
+    background-color: var(--warningBackground);
+    & .admonition-title {
+      &, &::before {
+        content: var(--icon-error-warning);
+        color: var(--warningHeading);
+      }
+    }
+  }
+  &.error {
+    background-color: var(--errorBackground);
+    & .admonition-title {
+      &, &::before {
+        content: var(--icon-error-warning);
+        color: var(--errorHeading);
+      }
+    }
+  }
+  &.info {
+    background-color: var(--infoBackground);
+    & .admonition-title {
+      &, &::before {
+        content: var(--icon-information);
+        color: var(--infoHeading);
+      }
+    }
+  }
+  &.neutral {
+    background-color: var(--neutralBackground);
+    & .admonition-title {
+      &, &::before {
+        content: var(--icon-double-quotes-l);
+        color: var(--neutralHeading);
+      }
+    }
+  }
+  &.tip {
+    background-color: var(--tipBackground);
+    & .admonition-title {
+      &, &::before {
+        content: var(--icon-information);
+        color: var(--tipHeading);
+      }
+    }
+  }
 }
 
-.content-inner blockquote :is(h3, h4).error {
-  background-color: var(--errorHeadingBackground);
-  color: var(--errorHeading);
-}
-.content-inner blockquote :is(h3, h4).error::before {
-  content: var(--icon-error-warning);
-  color: var(--errorHeading);
+@media print {
+  .content-inner section.admonition {
+    &.warning {
+      border-color: hsl(from var(--warningHeading) h s l / 15%);
+      & .admonition-title {
+        &, &::before {
+          color: hsl(var(--warningHue), 90%, 40%);
+        }
+      }
+    }
+    &.error {
+      border-color: hsl(from var(--errorHeading) h s l / 15%);
+      & .admonition-title {
+        &, &::before {
+          color: hsl(var(--errorHue), 80%, 40%);
+        }
+      }
+    }
+    &.info {
+      border-color: hsl(from var(--infoHeading) h s l / 15%);
+      & .admonition-title {
+        &, &::before {
+          color: hsl(var(--infoHue), 80%, 40%);
+        }
+      }
+    }
+    &.neutral {
+      border-color: hsl(from var(--neutralHeading) h s l / 15%);
+      & .admonition-title {
+        &, &::before {
+          color: hsl(var(--neutralHue), 30%, 40%);
+        }
+      }
+    }
+    &.tip {
+      border-color: hsl(from var(--tipHeading) h s l / 15%);
+      & .admonition-title {
+        &, &::before {
+          color: hsl(var(--tipHue), 50%, 40%);
+        }
+      }
+    }
+  }
 }
 
-.content-inner blockquote :is(h3, h4).info {
-  background-color: var(--infoHeadingBackground);
-  color: var(--infoHeading);
-}
-.content-inner blockquote :is(h3, h4).info::before {
-  content: var(--icon-information);
-  color: var(--infoHeading);
-}
-
-.content-inner blockquote :is(h3, h4).neutral {
-  background-color: var(--neutralHeadingBackground);
-  color: var(--neutralHeading);
-}
-.content-inner blockquote :is(h3, h4).neutral::before {
-  content: var(--icon-double-quotes-l);
-  color: var(--neutralHeading);
-}
-
-.content-inner blockquote :is(h3, h4).tip {
-  background-color: var(--tipHeadingBackground);
-  color: var(--tipHeading);
-}
-.content-inner blockquote :is(h3, h4).tip::before {
-  content: var(--icon-information);
-  color: var(--tipHeading);
-}
-
-.content-inner blockquote :is(h3, h4):is(.warning, .error, .info, .neutral, .tip) code {
+.content-inner section.admonition > .admonition-title code {
   margin: 0 0.5ch;
 }
 
-.content-inner blockquote:is(.warning, .error, .info, .neutral, .tip) code {
-  background-color: var(--admInlineCodeBackground);
-  border: 1px solid var(--admInlineCodeBorder);
-  color: var(--admInlineCode);
-}
-
-.content-inner blockquote:is(.warning, .error, .info, .neutral, .tip) pre code {
-  background-color: var(--admCodeBackground);
-  border: 1px solid var(--admCodeBorder);
-}
-
-.content-inner blockquote:is(.warning, .error, .info, .neutral, .tip) :is(a, a:visited) {
-  color: var(--black);
-}
-
-.content-inner blockquote :is(h3, h4):is(.warning, .error, .info, .neutral, .tip) :is(a, a:visited) {
-  color: inherit;
-  text-decoration-color: currentColor;
-}
-
 @media screen and (max-width: 768px) {
-  .content-inner blockquote:is(.warning, .error, .info, .neutral, .tip) {
+  .content-inner section.admonition {
     margin-left: calc(-1 * var(--content-gutter));
     margin-right: calc(-1 * var(--content-gutter));
     padding-left: var(--content-gutter);
     padding-right: var(--content-gutter);
     border-radius: 0;
-  }
-
-  .content-inner blockquote :is(h3, h4):is(.warning, .error, .info, .neutral, .tip) {
-    margin: 0 calc(-1 * var(--content-gutter));
   }
 }

@@ -1,22 +1,22 @@
 <section class="detail" id="<%=enc node.id %>">
-  <%= for {default_name, default_arity} <- get_defaults(node) do %>
+  <%= for {default_name, default_arity} <- node.defaults do %>
     <span id="<%=enc "#{default_name}/#{default_arity}" %>"></span>
   <% end %>
   <div class="detail-header">
-    <a href="#<%=enc node.id %>" class="detail-link" title="Link to this <%= pretty_type(node) %>">
+    <a href="#<%=enc node.id %>" class="detail-link" data-no-tooltip="" aria-label="Link to this <%= pretty_type(node) %>">
       <i class="ri-link-m" aria-hidden="true"></i>
-      <span class="sr-only">Link to this <%= pretty_type(node) %></span>
     </a>
-    <h1 class="signature" translate="no"><%=h node.signature %></h1>
-    <%= if node.source_url do %>
-      <a href="<%= node.source_url %>" class="icon-action" rel="help" title="View Source">
-       <i class="ri-code-s-slash-line" aria-hidden="true"></i>
-       <span class="sr-only">View Source</span>
-     </a>
-    <% end %>
-    <%= for annotation <- node.annotations do %>
-      <span class="note">(<%= annotation %>)</span>
-    <% end %>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no"><%=h node.signature %></h1>
+      <%= for annotation <- node.annotations do %>
+        <span class="note">(<%= annotation %>)</span>
+      <% end %>
+      <%= if node.source_url do %>
+        <a href="<%= node.source_url %>" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+      <% end %>
+    </div>
   </div>
   <%= if deprecated = node.deprecated do %>
     <div class="deprecated">
@@ -25,14 +25,14 @@
   <% end %>
 
   <section class="docstring">
-    <%= if specs = get_specs(node) do %>
+    <%= if node.specs != [] do %>
       <div class="specs">
-        <%= for spec <- specs do %>
-          <pre translate="no"><span class="attribute"><%= format_spec_attribute(module, node) %></span> <%= spec %></pre>
+        <%= for spec <- node.specs do %>
+          <pre translate="no"><span class="attribute"><%= module.language.format_spec_attribute(node) %></span> <%= spec %></pre>
         <% end %>
       </div>
     <% end %>
 
-    <%= link_detail_headings(node.rendered_doc, enc(node.id)) %>
+    <%= render_doc(node.doc) %>
   </section>
 </section>

@@ -1,10 +1,14 @@
 @media print {
-  .main {
+  .body-wrapper {
     display: block;
   }
 
   .sidebar,
   .sidebar-button {
+    display: none;
+  }
+
+  .top-search {
     display: none;
   }
 
@@ -21,6 +25,10 @@
 
   #toast {
     display: none;
+  }
+
+  .content-inner {
+    padding: 0;
   }
 
   .content-inner .section-heading a.hover-link {
@@ -44,26 +52,8 @@
     display: none;
   }
 
-  .content-inner blockquote:is(.warning, .error, .info, .neutral, .tip) {
-    border: 2px solid var(--gray400);
-  }
-
-  .content-inner blockquote :is(h3, h4):is(.warning, .error, .info, .neutral, .tip) {
-    color: var(--textHeaders);
-    border-bottom: 2px solid var(--gray400);
-  }
-
   .content-inner pre code.makeup {
-    border-color: var(--gray400);
     white-space: break-spaces;
     break-inside: avoid;
-  }
-
-  .content-inner blockquote code.inline {
-    border-color: var(--gray400);
-  }
-
-  .content-inner code.inline {
-    border-color: var(--gray400);
   }
 }

@@ -1,12 +1,12 @@
 /**
  * A shorthand for `document.querySelector`.
- * @type {Function}
+ * @type {typeof document.querySelector}
  */
 export const qs = document.querySelector.bind(document)
 
 /**
  * A shorthand for `document.querySelectorAll`.
- * @type {Function}
+ * @type {typeof document.querySelectorAll}
  */
 export const qsAll = document.querySelectorAll.bind(document)
 
@@ -43,38 +43,88 @@ export function escapeHtmlEntities (text) {
  * @returns {String}
  */
 export function getCurrentPageSidebarType () {
-  return document.body.dataset.type
+  return document.getElementById('main').dataset.type
 }
 
+const headingTagNames = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6']
+
 /**
- * Looks up a nested node having the specified anchor
- * and returns the corresponding category.
+ * Finds an element by a URL hash (e.g. a function section).
  *
- * @param {Array} nodes A list of sidebar nodes.
- * @param {String|null} anchor The anchor to look for.
- * @returns {String} The relevant node group key, like 'functions', 'types', etc.
+ * @param {Boolean} anything Whether or not to support any link to any header.
+ * @returns {HTMLElement|null} The relevant element.
  */
-export function findSidebarCategory (nodes, anchor) {
-  if (!nodes) return
+export function descriptionElementFromHash (anything = false) {
+  const hash = window.location.hash.replace(/^#/, '')
 
-  for (const node of nodes) {
-    const nodeGroup = node.nodeGroups && node.nodeGroups.find(nodeGroup =>
-      nodeGroup.nodes.some(subnode => subnode.anchor === anchor)
-    )
-
-    if (nodeGroup) return nodeGroup.key
+  if (!hash) {
+    if (!anything) {
+      return null
+    } else {
+      return document.getElementById('top-content')
+    }
   }
 
+  const element = document.getElementById(hash)
+  if (!element) { return null }
+
+  // See `detail_template.eex` for the reference.
+  if (element.matches('.detail')) {
+    return element
+  }
+
+  // Matches a subheader in particular
+  if (headingTagNames.includes(element.tagName)) {
+    return headingPreview(element)
+  }
+
+  const nearestHeading = findNearestAboveHeading(element)
+
+  if (nearestHeading) {
+    return nearestHeading
+  } else {
+    return document.getElementById('top-content')
+  }
+}
+
+function findNearestAboveHeading (element) {
+  let previous = element.previousElementSibling
+  while (previous) {
+    if (headingTagNames.includes(previous.tagName)) {
+      return headingPreview(previous)
+    }
+    previous = previous.previousElementSibling
+  }
+  let parent = element.parentNode
+  while (parent) {
+    previous = parent.previousElementSibling
+    while (previous) {
+      if (headingTagNames.includes(previous.tagName)) {
+        return headingPreview(previous)
+      }
+      previous = previous.previousElementSibling
+    }
+    parent = parent.parentNode
+  }
   return null
 }
 
-/**
- * Returns current location hash without the leading hash character.
- *
- * @returns {String}
- */
-export function getLocationHash () {
-  return window.location.hash.replace(/^#/, '')
+function headingPreview (element) {
+  const div = document.createElement('div')
+  const nodes = [element]
+
+  // Capture all nodes under the current heading level.
+  let node = element
+  while ((node = node.nextSibling)) {
+    if (headingTagNames.includes(node.tagName) && node.tagName <= element.tagName) {
+      break
+    } else {
+      nodes.push(node)
+    }
+  }
+
+  div.append(...nodes)
+  return div
 }
 
 /**
@@ -158,4 +208,35 @@ export function debounce (fn, milliseconds) {
  */
 export function getProjectNameAndVersion () {
   return document.head.querySelector('meta[name=project][content]').content
+}
+
+/**
+ * Return `true` if the client's OS is Apple.
+ *
+ * @return {Boolean}
+ */
+export function isAppleOS () {
+  // Set in inline_html.js
+  return document.documentElement.classList.contains('apple-os')
+}
+
+/**
+ * Create element from tag, attributes and children.
+ *
+ * @param {string} tagName
+ * @param {Record<string, any>} attributes
+ * @param {(HTMLElement | string)[]} [children]
+ * @returns {HTMLElement}
+ */
+export function el (tagName, attributes, children) {
+  const element = document.createElement(tagName)
+  for (const key in attributes) {
+    if (attributes[key] != null) {
+      element.setAttribute(key, attributes[key])
+    }
+  }
+  if (children) {
+    element.replaceChildren(...children)
+  }
+  return element
 }

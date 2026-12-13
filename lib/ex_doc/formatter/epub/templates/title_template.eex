@@ -1,4 +1,4 @@
-<%= head_template(config, %{title: "Cover"}) %>
+<%= head_template(config, "Cover") %>
     <div class="title-container">
       <%= if cover = config.cover do %>
         <div><img src="assets/cover<%= Path.extname(cover) %>"/></div>
@@ -10,7 +10,6 @@
         <% end %>
       <% end %>
     </div>
-    <%# Extra content specified by the user (e.g. custom Javascript) %>
-    <%= before_closing_body_tag(config, :epub) %>
+    <%= config.before_closing_body_tag.(:epub) %>
   </body>
 </html>

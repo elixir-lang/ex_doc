@@ -2,7 +2,6 @@ otp_eep48? = Code.ensure_loaded?(:edoc_doclet_chunks)
 otp_eep59? = Code.ensure_loaded?(:beam_doc)
 
 exclude = [
-  earmark: not ExDoc.Markdown.Earmark.available?(),
   otp_eep48: not otp_eep48?,
   otp_eep59: not otp_eep59?,
   otp_has_docs: not match?({:docs_v1, _, _, _, _, _, _}, Code.fetch_docs(:array))
@@ -18,7 +17,7 @@ Code.prepend_path("test/tmp/beam")
 # Compile module fixtures
 "test/fixtures/*.ex"
 |> Path.wildcard()
-|> Kernel.ParallelCompiler.compile_to_path("test/tmp/beam")
+|> Kernel.ParallelCompiler.compile_to_path("test/tmp/beam", return_diagnostics: true)
 
 defmodule TestHelper do
   def elixirc(context, filename \\ "nofile", code) do
@@ -30,7 +29,10 @@ defmodule TestHelper do
 
     ebin_dir = Path.join(dir, "ebin")
     File.mkdir_p!(ebin_dir)
-    {:ok, modules, []} = Kernel.ParallelCompiler.compile_to_path([src_path], ebin_dir)
+
+    {:ok, modules, _} =
+      Kernel.ParallelCompiler.compile_to_path([src_path], ebin_dir, return_diagnostics: true)
+
     true = Code.prepend_path(ebin_dir)
 
     ExUnit.Callbacks.on_exit(fn ->

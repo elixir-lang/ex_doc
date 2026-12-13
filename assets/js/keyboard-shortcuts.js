@@ -1,10 +1,12 @@
-import { qs } from './helpers'
-import { toggleSidebar } from './sidebar/sidebar-drawer'
+import { isAppleOS, qs } from './helpers'
+import { isSidebarOpened, openSidebar, toggleSidebar } from './sidebar/sidebar-drawer'
+import { openVersionSelect } from './sidebar/sidebar-version-select'
 import { focusSearchInput } from './search-bar'
 import { cycleTheme } from './theme'
 import { openQuickSwitchModal } from './quick-switch'
 import { closeModal, isModalOpen } from './modal'
 import { openSettingsModal } from './settings'
+import { isEmbedded } from './globals'
 
 const HELP_MODAL_BODY_SELECTOR = '#settings-modal-content'
 
@@ -30,8 +32,18 @@ export const keyboardShortcuts = [
     action: searchKeyAction
   },
   {
+    key: 'k',
+    hasModifier: true,
+    action: searchKeyAction
+  },
+  {
+    key: 'v',
+    description: 'Open/focus version select',
+    action: versionKeyAction
+  },
+  {
     key: 'g',
-    description: 'Search HexDocs package',
+    description: 'Go to package docs',
     displayAs: '<kbd><kbd>g</kdb></kdb>',
     action: openQuickSwitchModal
   },
@@ -49,24 +61,30 @@ const state = {
 }
 
 /**
- * Registers keyboard shortcuts and sets up a help modal
- * listing all available options.
+ * Registers keyboard shortcuts.
  */
-export function initialize () {
-  addEventListeners()
-}
-
-function addEventListeners () {
+if (!isEmbedded) {
   document.addEventListener('keydown', handleKeyDown)
   document.addEventListener('keyup', handleKeyUp)
 }
 
 function handleKeyDown (event) {
   if (state.shortcutBeingPressed) { return }
-  if (event.target.matches('input, textarea')) { return }
-  if (event.ctrlKey || event.metaKey || event.altKey) { return }
+  if (event.target.matches('input, select, textarea')) { return }
 
-  const matchingShortcut = keyboardShortcuts.find(shortcut => shortcut.key === event.key)
+  const matchingShortcut = keyboardShortcuts.find(shortcut => {
+    if (shortcut.hasModifier) {
+      if (isAppleOS() && event.metaKey) { return shortcut.key === event.key }
+      if (event.ctrlKey) { return shortcut.key === event.key }
+
+      return false
+    } else {
+      if (event.ctrlKey || event.metaKey || event.altKey) { return false }
+
+      return shortcut.key === event.key
+    }
+  })
+
   if (!matchingShortcut) { return }
   state.shortcutBeingPressed = matchingShortcut
 
@@ -83,6 +101,16 @@ function handleKeyUp (event) {
 function searchKeyAction (event) {
   closeModal()
   focusSearchInput()
+}
+
+function versionKeyAction () {
+  closeModal()
+
+  if (isSidebarOpened()) {
+    openVersionSelect()
+  } else {
+    openSidebar().then(openVersionSelect)
+  }
 }
 
 function toggleHelpModal () {

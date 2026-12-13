@@ -1,34 +1,40 @@
-<%= head_template(config, %{title: node.title, type: type, noindex: false}) %>
-<%= sidebar_template(config, nodes_map) %>
+<%= head_template(config, node.title, false) %>
+<%= sidebar_template(config, node.type) %>
 
-<h1>
-  <%= if node.source_url do %>
-    <a href="<%= node.source_url %>" title="View Source" class="icon-action" rel="help">
-      <i class="ri-code-s-slash-line" aria-hidden="true"></i>
-      <span class="sr-only">View Source</span>
-    </a>
-  <% end %>
-  <%= if type == :cheatmd do %>
-    <button onclick="window.print()" title="Print Cheatsheet" class="icon-action" rel="print">
-      <i class="ri-printer-line" aria-hidden="true"></i>
-      <span class="sr-only">Print cheatsheet</span>
-    </button>
-  <% end %>
-
-  <span><%= node.title_content %></span>
-</h1>
-
-<%= if type == :livemd do %>
-  <div class="livebook-badge-container">
-    <a href="#" class="livebook-badge">
-      <img src="https://livebook.dev/badge/v1/blue.svg" alt="Run in Livebook" width="150" />
-    </a>
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1><%= ExDoc.DocAST.to_html(node.title_doc) %></h1>
+    <%= if node.type == :cheatmd do %>
+      <a onclick="window.print()" title="Print Cheatsheet" class="icon-action" rel="print">
+        <i class="ri-printer-line" aria-hidden="true"></i>
+        <span class="sr-only">Print Cheatsheet</span>
+      </a>
+    <% end %>
+    <%= copy_markdown_link(config, "#{node.id}.md") %>
+    <%= if node.source_url do %>
+      <a href="<%= node.source_url %>" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+    <% end %>
   </div>
-<% end %>
 
-<%= link_headings(node.content) %>
+  <%= if node.type == :livemd do %>
+    <div class="livebook-badge-container">
+      <a href="#" class="livebook-badge">
+        <img src="https://livebook.dev/badge/v1/blue.svg" alt="Run in Livebook" width="150" />
+      </a>
+    </div>
+  <% end %>
 
-<div class="bottom-actions">
+  <%= if node.type == :cheatmd do %>
+    <%= node.doc |> ExDoc.DocAST.sectionize([:h2, :h3]) |> render_doc() %>
+  <% else %>
+    <%= render_doc(node.doc) %>
+  <% end %>
+</div>
+
+<div class="bottom-actions" id="bottom-actions">
   <div class="bottom-actions-item">
     <%= if refs.prev do %>
       <a href="<%= refs.prev.path %>" class="bottom-actions-button" rel="prev">
@@ -55,4 +61,4 @@
   </div>
 </div>
 
-<%= footer_template(config, node) %>
+<%= footer_template(config, node.source_path) %>

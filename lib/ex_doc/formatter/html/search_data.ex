@@ -1,155 +1,116 @@
 defmodule ExDoc.Formatter.HTML.SearchData do
   @moduledoc false
 
-  # TODO: It should not depend on the parent module
-  alias ExDoc.Formatter.HTML
-
   def create(nodes, extras, proglang) do
-    content_type =
-      case proglang do
-        :elixir -> "text/markdown"
-        :erlang -> "text/plain"
-      end
-
     items = Enum.flat_map(nodes, &module/1) ++ Enum.flat_map(extras, &extra/1)
 
     data = %{
       items: items,
-      content_type: content_type
+      content_type: "text/markdown",
+      proglang: proglang,
+      producer: %{
+        name: "ex_doc",
+        version: to_string(Application.spec(:ex_doc)[:vsn])
+      }
     }
 
     ["searchData=" | ExDoc.Utils.to_json(data)]
   end
 
-  defp extra(map) do
-    {intro, sections} = extract_sections_from_markdown(map.source)
+  defp extra(%ExDoc.URLNode{}), do: []
 
-    intro_json_item =
-      encode(
-        "#{map.id}.html",
-        map.title,
-        :extras,
-        intro
-      )
+  defp extra(%ExDoc.ExtraNode{search_data: search_data} = map) when is_list(search_data) do
+    Enum.map(search_data, fn item ->
+      link =
+        if item.anchor === "" do
+          "#{URI.encode(map.id)}.html"
+        else
+          "#{URI.encode(map.id)}.html##{URI.encode(item.anchor)}"
+        end
 
-    section_json_items =
-      for {header, body} <- sections do
-        encode(
-          "#{map.id}.html##{HTML.text_to_id(header)}",
-          header <> " - #{map.title}",
-          :extras,
-          body
-        )
-      end
+      encode(link, item.title <> " - #{map.id}", item.type, clean_markdown(item.body))
+    end)
+  end
 
-    [intro_json_item | section_json_items]
+  defp extra(%ExDoc.ExtraNode{} = map) do
+    page = URI.encode(map.id) <> ".html"
+    {intro, sections} = extract_sections_from_markdown(map.source_doc, "")
+
+    intro = encode(page, map.title, :extras, intro)
+    [intro | render_sections(sections, page, map.title, :extras)]
   end
 
   defp module(%ExDoc.ModuleNode{} = node) do
-    {intro, sections} = extract_sections(node.doc_format, node)
+    page = URI.encode(node.id) <> ".html"
+    {intro, sections} = extract_sections(node.source_format, node, "module-")
+    module = encode(page, node.title, node.type, intro)
 
-    module =
-      encode(
-        "#{node.id}.html",
-        node.title,
-        node.type,
-        intro
-      )
+    docs =
+      node.docs_groups
+      |> Enum.flat_map(& &1.docs)
+      |> Enum.flat_map(&node_child(&1, node, page))
 
-    module_sections =
-      for {header, body} <- sections do
-        encode(
-          "#{node.id}.html#module-#{HTML.text_to_id(header)}",
-          header <> " - #{node.title}",
-          node.type,
-          body
-        )
-      end
-
-    functions = Enum.flat_map(node.docs, &node_child(&1, node))
-    types = Enum.flat_map(node.typespecs, &node_child(&1, node))
-    [module] ++ module_sections ++ functions ++ types
+    [module] ++ render_sections(sections, page, node.title, node.type) ++ docs
   end
 
-  defp node_child(node, module_node) do
-    {intro, sections} = extract_sections(module_node.doc_format, node)
+  defp node_child(node, module_node, page) do
+    title = "#{module_node.id}.#{node.name}/#{node.arity}"
+    {intro, sections} = extract_sections(module_node.source_format, node, node.id <> "-")
 
-    child =
-      encode(
-        "#{module_node.id}.html##{node.id}",
-        "#{module_node.id}.#{node.name}/#{node.arity}",
-        node.type,
-        intro
-      )
-
-    child_sections =
-      for {header, body} <- sections do
-        encode(
-          "#{module_node.id}.html##{node.id}-#{HTML.text_to_id(header)}",
-          header <> " - #{module_node.id}.#{node.name}/#{node.arity}",
-          node.type,
-          body
-        )
-      end
-
-    [child] ++ child_sections
+    child = encode("#{page}##{URI.encode(node.id)}", title, node.type, intro)
+    [child | render_sections(sections, page, title, node.type)]
   end
 
   defp encode(ref, title, type, doc) do
-    %{
-      ref: URI.encode(ref),
-      title: title,
-      type: type,
-      doc: doc
-    }
+    %{ref: ref, title: title, type: type, doc: doc}
   end
 
-  defp extract_sections("text/markdown", %{source_doc: %{"en" => doc}}) do
-    extract_sections_from_markdown(doc)
+  defp extract_sections("text/markdown", %{source_doc: %{"en" => doc}}, prefix) do
+    extract_sections_from_markdown(doc, prefix)
   end
 
-  defp extract_sections("application/erlang+html", %{rendered_doc: nil}) do
-    {nil, []}
-  end
-
-  defp extract_sections("application/erlang+html", %{rendered_doc: doc}) do
-    {clean_html(doc), []}
-  end
-
-  defp extract_sections(_format, _doc) do
+  defp extract_sections(_format, %{doc: nil}, _prefix) do
     {"", []}
   end
 
-  defp extract_sections_from_markdown(string) do
-    [intro | sections] = Regex.split(~r/## (?<header>\b.+)/, string, include_captures: true)
+  defp extract_sections(_format, %{doc: doc}, _prefix) do
+    {ExDoc.DocAST.text(doc, " "), []}
+  end
+
+  defp extract_sections_from_markdown(string, prefix) do
+    [intro | headers_sections] =
+      Regex.split(~r/(?<!#)###? (?<header>\b.+)/, string, include_captures: true)
 
     sections =
-      for [header, section] <- Enum.chunk_every(sections, 2) do
-        "## " <> header = header
-
-        section =
-          section
-          |> HTML.strip_tags(" ")
-          |> drop_ignorable_codeblocks()
-          |> String.trim()
-
-        {clean_markdown(header), section}
-      end
+      headers_sections
+      |> Enum.chunk_every(2)
+      |> Enum.map(fn [header, section] ->
+        # Hardcoded markdown processor because we use it only for header matching
+        opts = [markdown_processor: ExDoc.Markdown.Earmark]
+        [{tag, attrs, content, meta}] = ExDoc.Markdown.to_ast(header, opts)
+        {tag, [section: section] ++ attrs, content, meta}
+      end)
+      |> ExDoc.DocAST.add_ids_to_headers([:h2, :h3], prefix)
+      |> Enum.map(fn {_, attrs, inner, _} ->
+        id = Keyword.fetch!(attrs, :id)
+        section = Keyword.fetch!(attrs, :section)
+        {ExDoc.DocAST.text(inner), id, clean_markdown(section)}
+      end)
 
     {clean_markdown(intro), sections}
   end
 
-  defp clean_markdown(doc) do
-    doc
-    |> HTML.strip_tags(" ")
+  defp clean_markdown(text) do
+    text
+    |> ExDoc.Utils.strip_tags(" ")
+    |> drop_ignorable_codeblocks()
     |> String.trim()
   end
 
-  defp clean_html(doc) do
-    doc
-    |> HTML.strip_tags(" ")
-    |> String.replace(~r/\s+/, " ")
-    |> String.trim()
+  defp render_sections(sections, page, title, type) do
+    for {header, anchor, body} <- sections do
+      encode("#{page}##{anchor}", header <> " - " <> title, type, body)
+    end
   end
 
   @ignored_codeblocks ~w[vega-lite]

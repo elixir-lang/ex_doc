@@ -3,27 +3,19 @@ defmodule ExDoc.Formatter.EPUB.Templates do
 
   require EEx
 
-  import ExDoc.Utils, only: [before_closing_body_tag: 2, before_closing_head_tag: 2, h: 1]
+  import ExDoc.Utils, only: [h: 1, text_to_id: 1]
 
-  alias ExDoc.Formatter.HTML
   alias ExDoc.Formatter.HTML.Templates, as: H
+  alias ExDoc.Formatter.EPUB.Assets
+
+  # The actual rendering happens here
+  defp render_doc(ast), do: ast && ExDoc.DocAST.to_html(ast)
 
   @doc """
-  Generate content from the module template for a given `node`
-  """
-  def module_page(config, module_node) do
-    summary = H.module_summary(module_node)
-    module_template(config, module_node, summary)
-  end
-
-  @doc """
-  Generated ID for static file
+  Generated ID for static file.
   """
   def static_file_to_id(static_file) do
-    prefix = static_file |> HTML.filename_to_title() |> HTML.text_to_id()
-    extension = static_file |> Path.extname() |> String.replace_prefix(".", "-")
-
-    "#{prefix}#{extension}"
+    static_file |> Path.basename() |> text_to_id()
   end
 
   @doc """
@@ -39,7 +31,7 @@ defmodule ExDoc.Formatter.EPUB.Templates do
     :def,
     :content_template,
     Path.expand("templates/content_template.eex", __DIR__),
-    [:config, :nodes, :uuid, :datetime, :static_files],
+    [:config, :modules, :tasks, :extras, :uuid, :datetime, :static_files],
     trim: true
   )
 
@@ -52,7 +44,7 @@ defmodule ExDoc.Formatter.EPUB.Templates do
     :def,
     :module_template,
     Path.expand("templates/module_template.eex", __DIR__),
-    [:config, :module, :summary],
+    [:config, :module],
     trim: true
   )
 
@@ -67,7 +59,7 @@ defmodule ExDoc.Formatter.EPUB.Templates do
     :def,
     :nav_template,
     Path.expand("templates/nav_template.eex", __DIR__),
-    [:config, :nodes],
+    [:config, :modules, :tasks, :extras],
     trim: true
   )
 
@@ -78,7 +70,7 @@ defmodule ExDoc.Formatter.EPUB.Templates do
     :def,
     :extra_template,
     Path.expand("templates/extra_template.eex", __DIR__),
-    [:config, :title, :title_content, :content],
+    [:config, :node],
     trim: true
   )
 
@@ -97,15 +89,15 @@ defmodule ExDoc.Formatter.EPUB.Templates do
     :defp,
     :head_template,
     Path.expand("templates/head_template.eex", __DIR__),
-    [:config, :page],
+    [:config, :title],
     trim: true
   )
 
   EEx.function_from_file(
     :defp,
-    :nav_item_template,
-    Path.expand("templates/nav_item_template.eex", __DIR__),
-    [:name, :nodes],
+    :nav_grouped_item_template,
+    Path.expand("templates/nav_grouped_item_template.eex", __DIR__),
+    [:nodes],
     trim: true
   )
 
@@ -124,11 +116,10 @@ defmodule ExDoc.Formatter.EPUB.Templates do
   |> Enum.each(fn line ->
     [extension, media] = String.split(line, ",")
 
-    defp media_type("." <> unquote(extension)) do
+    def media_type("." <> unquote(extension)) do
       unquote(media)
     end
   end)
 
-  defp media_type(arg),
-    do: raise("asset with extension #{inspect(arg)} is not supported by EPUB format")
+  def media_type(_arg), do: nil
 end

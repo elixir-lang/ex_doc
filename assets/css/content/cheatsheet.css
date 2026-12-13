@@ -23,28 +23,23 @@
 /* h2 */
 
 .page-cheatmd .content-inner h2 {
+  font-size: 1.6rem;
   margin: var(--vertical-space) 0;
   column-span: all;
   color: var(--gray700);
   font-weight: 500;
 }
 
-.page-cheatmd.dark .content-inner h2 {
+.dark .page-cheatmd .content-inner h2 {
   color: var(--gray200);
 }
 
 /* h3 */
 
 .page-cheatmd .content-inner h3 {
-  color: var(--main);
-  text-decoration-color: var(--main);
+  font-size: 1.375rem;
   margin: 0 0 1em;
   font-weight: 400;
-}
-
-.page-cheatmd .content-inner h3 :is(a, a:visited) {
-  color: var(--main);
-  text-decoration-color: var(--main);
 }
 
 .page-cheatmd .content-inner section.h3 {
@@ -73,6 +68,7 @@
 /* h4 */
 
 .page-cheatmd .content-inner h4 {
+  font-size: 1rem;
   display: block;
   margin: 0;
   padding: 0.25em var(--horizontal-space);
@@ -82,7 +78,7 @@
   border: solid 1px 1px 0 1px var(--gray100);
 }
 
-.page-cheatmd.dark .content-inner h4 {
+.dark .page-cheatmd .content-inner h4 {
   background: #192f50;
   color: var(--textBody);
   border: 1px solid #192f50;
@@ -98,13 +94,13 @@
   padding: var(--vertical-space) var(--horizontal-space);
 }
 
-.page-cheatmd.dark .content-inner .h2 p {
+.dark .page-cheatmd .content-inner .h2 p {
   background: var(--gray700);
 }
 
 .page-cheatmd .content-inner .h2 p > code {
   color: #eb5757;
-  border-radius: var(--borderRadius);
+  border-radius: var(--borderRadius-sm);
   padding: 0.2em 0.4em;
 }
 
@@ -112,11 +108,6 @@
 
 .page-cheatmd .content-inner pre code {
   padding: var(--vertical-space) var(--horizontal-space);
-}
-
-.page-cheatmd .content-inner pre code::-webkit-scrollbar {
-  width: 0.4rem;
-  height: 0.6rem;
 }
 
 .page-cheatmd .content-inner .h2 pre {
@@ -168,7 +159,7 @@
 
 .page-cheatmd .content-inner .h2 td code {
   color: #eb5757;
-  border-radius: var(--borderRadius);
+  border-radius: var(--borderRadius-sm);
   padding: 0.2em 0.4em;
 }
 
@@ -176,7 +167,7 @@
   background-color: var(--gray50);
 }
 
-.page-cheatmd.dark .content-inner .h2 thead {
+.dark .page-cheatmd .content-inner .h2 thead {
   background-color: var(--gray700);
 }
 
@@ -198,6 +189,7 @@
   vertical-align: middle;
   background-color: var(--codeBackground);
   border-bottom: 1px solid var(--codeBorder);
+  margin-top: 0;
 }
 
 .page-cheatmd .content-inner .h2 :is(ul, ol) + pre code {
@@ -206,7 +198,7 @@
 
 .page-cheatmd .content-inner .h2 li > code {
   color: #eb5757;
-  border-radius: var(--borderRadius);
+  border-radius: var(--borderRadius-sm);
   padding: 0.2em 0.4em;
 }
 

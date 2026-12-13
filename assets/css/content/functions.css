@@ -1,38 +1,38 @@
 @keyframes blink-background {
-  from {
+  0%, 100% {
     background-color: var(--textDetailBackground);
   }
-  to {
+
+  50% {
     background-color: var(--blink);
   }
 }
 
 .content-inner .detail:target .detail-header {
-  animation-duration: .55s;
+  animation-duration: 0.55s;
   animation-name: blink-background;
   animation-iteration-count: 1;
   animation-timing-function: ease-in-out;
 }
 
 .content-inner .detail-header {
-  margin: 2.0em 0 1.0em;
-  padding: .5em 1em;
+  margin: 1em 0;
+  padding: 0.5em 0.85em 0.5em 1em;
   background-color: var(--textDetailBackground);
-  border-left: 3px solid var(--main);
+  border-left: 3px solid var(--textDetailAccent);
   font-size: 1em;
   font-family: var(--monoFontFamily);
   position: relative;
 }
 
-.content-inner .detail-header .note {
-  float: right;
-}
-
+/* !important used in order to beat main heading styles (which use #id selectors),
+in both HTML and ePub. */
 .content-inner .detail-header .signature {
-  display: inline-block;
   font-family: var(--monoFontFamily);
-  font-size: 1rem;
   font-weight: 700;
+  font-size: 13px !important;
+  line-height: 2em !important;
+  margin: 0 !important;
 }
 
 .content-inner .detail-header:hover a.detail-link,
@@ -42,13 +42,13 @@
 }
 
 .content-inner .detail-header a.detail-link {
-  transition: opacity .3s ease-in-out;
+  transition: var(--transition-opacity);
   position: absolute;
   top: 0;
   left: 0;
   display: block;
   opacity: 0;
-  padding: .6em;
+  padding: 0.6em;
   line-height: 1.5em;
   margin-left: -2.5em;
   text-decoration: none;
@@ -63,7 +63,7 @@
 
 .content-inner .specs pre {
   font-family: var(--monoFontFamily);
-  font-size: .9em;
+  font-size: var(--text-xs);
   font-style: normal;
   line-height: 24px;
   white-space: pre-wrap;
@@ -85,24 +85,30 @@
   }
 }
 
-.content-inner .docstring:is(h2, h3, h4, h5) {
-  font-weight: 700;
-}
-.content-inner .docstring h2 {
-  font-size: 1.1em;
-}
-.content-inner .docstring h3 {
-  font-size: 1.0em;
-}
-.content-inner .docstring h4 {
-  font-size: .95em;
-}
-.content-inner .docstring h5 {
-  font-size: .9em;
+/* Docstring headings */
+.content-inner .docstring {
+  & :is(h1, h2, h3, h4, h5, h6) {
+    font-weight: 700;
+    font-size: 1em;
+    margin-top: 2em;
+  }
+  /* h1 not expected */
+  & :is(h1, h2) {
+    font-size: 1.1em;
+  }
+  /* h4 the last level expected: smallcaps */
+  & :is(h4) {
+    font-size: .8em;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--textBody);
+  }
 }
 
 .content-inner div.deprecated {
   display: block;
-  padding: 9px 15px;
+  padding: 1em;
   background-color: var(--fnDeprecated);
+  border-radius: var(--borderRadius-sm);
+  margin: var(--baseLineHeight) 0;
 }

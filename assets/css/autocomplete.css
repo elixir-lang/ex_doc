@@ -10,7 +10,7 @@
   height: 0;
   border-left: 12px solid transparent;
   border-right: 12px solid transparent;
-  border-bottom: 12px solid var(--autocompleBackground);
+  border-bottom: 12px solid var(--autocompleteBackground);
   position: absolute;
   top: 8px;
   left: 26px;
@@ -20,15 +20,20 @@
 }
 
 .autocomplete-results {
-  list-style: none;
   margin: 0;
   padding: 15px 20px;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
+  gap: 8px;
   color: var(--autocompleteResults);
-  font-family: var(--sansFontFamily);
   font-weight: 300;
   font-size: 0.9rem;
+  font-style: italic;
+}
+
+.autocomplete-results .query {
+  margin-right: auto;
 }
 
 .autocomplete-results .bold {
@@ -40,40 +45,43 @@
   display: block;
 }
 
-.autocomplete-suggestions {
-  background-color: var(--autocompleBackground);
-  border-radius: 8px;
+.autocomplete-container {
   position: absolute;
-  top: 15px;
+  top: 5px;
   width: 100%;
   z-index: 200;
-  box-shadow: 0px 15px 99px 0px var(--autocompleteBorder);
+}
+
+.autocomplete-suggestions {
+  background-color: var(--autocompleteBackground);
+  border-radius: var(--borderRadius-base);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .2);
   overflow-y: auto;
   max-height: 450px;
   white-space: normal;
   overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
 }
 
 .autocomplete-suggestion {
-  color: inherit;
+  color: var(--textHeaders) !important;
   display: block;
   padding: 12px 20px;
-  text-decoration: none;
-  transition: background-color 0.3s ease-in-out;
-  border-bottom: 1px solid var(--suggestionBorder);
-  font-size: 0.9rem;
-}
-
-.autocomplete-suggestion:first-child {
+  text-decoration: none !important;
+  transition: var(--transition-colors);
   border-top: 1px solid var(--suggestionBorder);
+  font-size: 0.9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.autocomplete-suggestion:last-child {
-  border-bottom: 0;
-}
-
-.autocomplete-suggestion:hover,
 .autocomplete-suggestion.selected {
+  background-color: var(--autocompleteSelected);
+}
+
+.autocomplete-suggestion:hover {
   background-color: var(--autocompleteHover);
 }
 
@@ -82,9 +90,13 @@
   font-weight: bold;
 }
 
+.autocomplete-suggestion .separator {
+  opacity: 0.4;
+  margin: 0 2px;
+}
+
 .autocomplete-suggestion .description {
   opacity: 0.6;
-  padding-top: 3px;
 }
 
 .autocomplete-suggestion .label {
@@ -99,42 +111,9 @@
   font-size: 0.7rem;
 }
 
-.autocomplete-suggestion .header {
-  margin-right: 5px;
-}
 
-.autocomplete-suggestion .title,
-.autocomplete-suggestion .description {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  width: 100%;
-}
-
-.autocomplete-suggestions a {
-  text-decoration: none !important;
-}
-
-/* Style the scrollbar track (the area behind the thumb) */
-.autocomplete-suggestions::-webkit-scrollbar {
-  width: 5px; /* Set the width of the scrollbar */
-  border-radius: 7px; /* Add rounded corners to the thumb */
-  flex-shrink: 0;
-}
-
-/* Style the scrollbar thumb (the draggable part) */
-.autocomplete-suggestions::-webkit-scrollbar-thumb {
-  background-color: var(--autocompleteSrollbarThumb);
-  border-radius: 7px;
-}
-
-/* Style the scrollbar track on hover */
-.autocomplete-suggestions::-webkit-scrollbar-track {
-  background-color: var(--autocompleteSrollbarTrack);
-}
-
-@media screen and (max-width: 1023px) {
+@media screen and (hover: none) {
   .autocomplete-results .press-return {
-    display: none;
+    display: none !important;
   }
 }

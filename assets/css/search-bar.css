@@ -1,6 +1,10 @@
 .top-search {
-  margin-top: 10px;
   background-color: var(--background);
+  top: 0;
+  z-index: 99;
+  position: relative;
+  width: 100%;
+  padding: 10px 0;
 }
 
 .search-settings {
@@ -13,21 +17,22 @@
 
 .search-bar {
   border: 1px solid var(--searchBarBorder);
-  border-radius: 8px;
-  height: 48px;
+  border-radius: var(--borderRadius-base);
+  height: 40px;
   position: relative;
   width: 100%;
 }
 
 .top-search .search-bar .search-input {
   background-color: var(--searchSearch);
-  border: none;
-  border-radius: 8px;
+  border: 1px solid transparent;
+  border-radius: var(--borderRadius-base);
   color: var(--searchAccentMain);
   position: relative;
-  height: 46px;
-  padding: 8px 35px 8px 43px;
+  height: 38px;
+  padding: 8px 40px 8px 12px;
   width: 100%;
+  transition: var(--transition-all);
 }
 
 .top-search .search-bar .search-input::placeholder {
@@ -37,52 +42,138 @@
 
 .top-search .search-bar .search-input:focus {
   border: 1px solid var(--searchBarFocusColor);
-  border-radius: 8px;
+  border-radius: calc(var(--borderRadius-base) - 1px);
   position: relative;
-  box-shadow: 0px 4px 20px 0px var(--searchBarBorderColor) inset;
 }
 
 .top-search .search-bar .search-label {
   position: relative;
 }
 
-.top-search .search-bar .search-button {
-  font-size: 14px;
-  color: var(--searchAccentMain);
-  background-color: transparent;
-  border: none;
-  cursor: pointer;
-  left: 11px;
-  opacity: 0.5;
-  padding: 5px 1px 5px 5px;
-  position: absolute;
-  top: 60%;
-  transform: translateY(-60%);
-  z-index: 99;
+.top-search .search-bar .search-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
 }
 
-.top-search .search-bar.selected .search-button,
-.top-search .search-bar .search-button:hover,
-.top-search .search-bar .search-button:focus {
-  color: var(--top-searchLanguageAccentBar);
-  opacity: 1;
+.top-search .search-settings .engine-selector {
+  position: relative;
+}
+
+.top-search .search-settings .engine-selector[data-multiple="false"] {
+  display: none;
+}
+
+.top-search .search-settings .engine-selector[data-multiple="false"] .engine-button {
+  cursor: default;
+}
+
+.top-search .search-settings .engine-selector[data-multiple="false"] .engine-button .ri-arrow-down-s-line {
+  display: none;
+}
+
+.top-search .search-settings .engine-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--autocompleteHover);
+  border: none;
+  color: var(--searchAccentMain);
+  cursor: pointer;
+  font-size: var(--text-sm);
+  padding: 8px 12px;
+  border-radius: var(--borderRadius-base);
+  transition: var(--transition-all);
+  height: 40px;
+}
+
+.top-search .search-settings .engine-button:hover {
+  background-color: var(--autocompleteSelected);
+}
+
+.top-search .search-settings .engine-button[aria-expanded="true"] {
+  background-color: var(--autocompleteSelected);
+}
+
+.top-search .search-settings .engine-name {
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.top-search .search-settings .engine-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 200px;
+  max-width: 50vh;
+  width: max-content;
+  background-color: var(--autocompleteBackground);
+  border-radius: var(--borderRadius-base);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .2);
+  z-index: 200;
+}
+
+.top-search .search-settings .engine-dropdown[hidden] {
+  display: none;
+}
+
+.top-search .search-settings .engine-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background-color: transparent;
+  border: 0;
+  color: var(--textHeaders);
+  cursor: pointer;
+  padding: 10px 12px;
+  transition: var(--transition-colors);
+}
+
+.top-search .search-settings .engine-option:hover {
+  background-color: var(--autocompleteHover);
+}
+
+.top-search .search-settings .engine-option:focus {
+  border-left: 2px solid var(--main);
+  padding-left: 10px;
+  background-color: var(--autocompleteHover);
+  outline: none;
+}
+
+.top-search .search-settings .engine-option[aria-checked="true"] {
+  background-color: var(--autocompleteSelected);
+}
+
+.top-search .search-settings .engine-option .name {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+.top-search .search-settings .engine-option .help {
+  display: block;
+  font-size: var(--text-xs);
+  opacity: 0.7;
 }
 
 .top-search .search-bar .search-close-button {
-  font-size: 16px;
+  font-size: var(--text-md);
   color: var(--searchAccentMain);
   background-color: transparent;
   border: none;
   cursor: pointer;
-  right: 11px;
   margin: 0;
   opacity: 0.5;
-  padding: 5px 1px 5px 0;
-  position: absolute;
+  padding: 5px;
   transform: scaleY(0);
-  top: calc(50% - 13px);
-  transition: 0.15s transform ease-out;
-  z-index: 99;
+  transition: var(--transition-all);
+  display: flex;
+  align-items: center;
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%) scaleY(0);
 }
 
 .top-search .search-bar .search-close-button:hover {
@@ -96,7 +187,7 @@
 }
 
 .top-search .search-settings .icon-settings {
-  font-size: 20px;
+  font-size: var(--text-xl);
   float: right;
   color: var(--iconAction);
   text-decoration: none;
@@ -114,42 +205,48 @@
   color: var(--iconAction);
 }
 
-@media (max-width: 480px) or ((min-width: 481px) and (max-width: 768px)) {
-  .search-bar {
-    margin-left: 0px;
-  }
-}
-
-@media (max-width: 768px) {
+@media screen and (max-width: 768px) {
+  /* Code and blockquotes take the full gutter on small screens,
+     so we need the search to the same */
   .top-search {
-    margin-top: 0;
-    position: absolute;
-    top: 13px;
-    height: 57px;
-    left: 56px;
-    right: 20px;
-    transition: top var(--sidebarTransitionDuration) ease-in-out;
-    z-index: 99;
-  }
-
-  .background-layer {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 70px;
-    background-color: var(--background);
-    transition: all var(--sidebarTransitionDuration) ease-in-out;
-    z-index: 98;
+    padding-left: calc(var(--content-gutter) + 36px);
+    padding-right: var(--content-gutter);
+    margin-left: calc(-1 * var(--content-gutter));
+    margin-right: calc(-1 * var(--content-gutter));
+    width: calc(2 * var(--content-gutter) + 100%);
   }
 
   .search-settings {
     width: 100%;
     box-sizing: border-box;
   }
+
+  .top-search .search-settings .engine-name {
+    display: none;
+  }
 }
 
 body.search-focused .search-bar .search-close-button {
-  transform: scaleY(1);
-  transition: transform 0.15s ease-out 0.15s;
+  transform: translateY(-50%) scaleY(1);
+  transition: var(--transition-all);
+}
+
+@media screen and (hover: hover) {
+  body.search-focused .top-search {
+    position: sticky !important;
+  }
+
+  body.search-focused .sidebar-button {
+    position: fixed !important;
+  }
+}
+
+@media screen and (hover: none) {
+  body.scroll-sticky .top-search {
+    position: sticky !important;
+  }
+
+  body.scroll-sticky .sidebar-button {
+    position: fixed !important;
+  }
 }

@@ -40,12 +40,12 @@ defmodule ExDoc.Language.ElixirTest do
 
     test "m:module with Erlang module" do
       assert autolink_doc("`m::array`") ==
-               ~s|<a href="https://www.erlang.org/doc/man/array.html"><code class="inline">:array</code></a>|
+               ~s|<a href="https://www.erlang.org/doc/apps/stdlib/array.html"><code class="inline">:array</code></a>|
     end
 
     test "m:module with Erlang module and fragment" do
       assert autolink_doc("`m::array#fragment`") ==
-               ~s|<a href="https://www.erlang.org/doc/man/array.html#fragment"><code class="inline">:array</code></a>|
+               ~s|<a href="https://www.erlang.org/doc/apps/stdlib/array.html#fragment"><code class="inline">:array</code></a>|
     end
 
     test "module with fragment without m: does not link" do
@@ -99,7 +99,7 @@ defmodule ExDoc.Language.ElixirTest do
 
     test "erlang stdlib function" do
       assert autolink_doc("`:lists.all/2`") ==
-               ~s|<a href="https://www.erlang.org/doc/man/lists.html#all-2"><code class="inline">:lists.all/2</code></a>|
+               ~s|<a href="https://www.erlang.org/doc/apps/stdlib/lists.html#all/2"><code class="inline">:lists.all/2</code></a>|
     end
 
     test "local function" do
@@ -128,7 +128,7 @@ defmodule ExDoc.Language.ElixirTest do
                ~s|<a href="https://hexdocs.pm/elixir/Kernel.html#+/2"><code class="inline">+/2</code></a>|
 
       assert autolink_doc("`&/1`") ==
-               ~s|<a href="https://hexdocs.pm/elixir/Kernel.SpecialForms.html#&/1"><code class="inline">&amp;/1</code></a>|
+               ~s|<a href="https://hexdocs.pm/elixir/Kernel.SpecialForms.html#&amp;/1"><code class="inline">&amp;/1</code></a>|
 
       assert autolink_doc("`for/1`") ==
                ~s|<a href="https://hexdocs.pm/elixir/Kernel.SpecialForms.html#for/1"><code class="inline">for/1</code></a>|
@@ -148,9 +148,14 @@ defmodule ExDoc.Language.ElixirTest do
                ~s|<a href="https://hexdocs.pm/elixir/GenServer.html#c:handle_call/3"><code class="inline">GenServer.handle_call/3</code></a>|
     end
 
+    test "elixir callback fragment" do
+      assert autolink_doc("`c:GenServer.handle_call/3#fragment`") ==
+               ~s|<a href="https://hexdocs.pm/elixir/GenServer.html#c:handle_call/3-fragment"><code class="inline">GenServer.handle_call/3</code></a>|
+    end
+
     test "erlang callback" do
       assert autolink_doc("`c::gen_server.handle_call/3`") ==
-               ~s|<a href="https://www.erlang.org/doc/man/gen_server.html#Module:handle_call-3"><code class="inline">:gen_server.handle_call/3</code></a>|
+               ~s|<a href="https://www.erlang.org/doc/apps/stdlib/gen_server.html#c:handle_call/3"><code class="inline">:gen_server.handle_call/3</code></a>|
     end
 
     test "elixir type" do
@@ -171,7 +176,7 @@ defmodule ExDoc.Language.ElixirTest do
 
     test "erlang type" do
       assert autolink_doc("`t::array.array/0`") ==
-               ~s|<a href="https://www.erlang.org/doc/man/array.html#type-array"><code class="inline">:array.array/0</code></a>|
+               ~s|<a href="https://www.erlang.org/doc/apps/stdlib/array.html#t:array/0"><code class="inline">:array.array/0</code></a>|
     end
 
     test "special forms" do
@@ -204,15 +209,18 @@ defmodule ExDoc.Language.ElixirTest do
                ~s|<a href="https://hexdocs.pm/elixir/String.html#at/2">custom text</a>|
 
       assert autolink_doc("[custom text](`:lists`)") ==
-               ~s|<a href="https://www.erlang.org/doc/man/lists.html">custom text</a>|
+               ~s|<a href="https://www.erlang.org/doc/apps/stdlib/lists.html">custom text</a>|
 
       assert autolink_doc("[custom text](`:lists.all/2`)") ==
-               ~s|<a href="https://www.erlang.org/doc/man/lists.html#all-2">custom text</a>|
+               ~s|<a href="https://www.erlang.org/doc/apps/stdlib/lists.html#all/2">custom text</a>|
     end
 
     test "mix task" do
       assert autolink_doc("`mix compile.elixir`") ==
                ~s|<a href="https://hexdocs.pm/mix/Mix.Tasks.Compile.Elixir.html"><code class="inline">mix compile.elixir</code></a>|
+
+      assert autolink_doc("`mix task_with_docs`") ==
+               ~s|<a href=\"Mix.Tasks.TaskWithDocs.html\"><code class=\"inline\">mix task_with_docs</code></a>|
 
       assert autolink_doc("`mix help compile.elixir`") ==
                ~s|<a href="https://hexdocs.pm/mix/Mix.Tasks.Compile.Elixir.html"><code class="inline">mix help compile.elixir</code></a>|
@@ -250,11 +258,19 @@ defmodule ExDoc.Language.ElixirTest do
     end
 
     test "extras" do
-      opts = [extras: %{"Foo Bar.md" => "foo-bar", "Bar Baz.livemd" => "bar-baz"}]
+      opts = [
+        extras: %{
+          "Foo Bar.md" => "foo-bar",
+          "Bar Baz.livemd" => "bar-baz",
+          "Bar Baz.cheatmd" => "bar-baz"
+        }
+      ]
 
       assert autolink_doc("[Foo](Foo Bar.md)", opts) == ~s|<a href="foo-bar.html">Foo</a>|
 
       assert autolink_doc("[Bar](Bar Baz.livemd)", opts) == ~s|<a href="bar-baz.html">Bar</a>|
+
+      assert autolink_doc("[Bar](Bar Baz.cheatmd)", opts) == ~s|<a href="bar-baz.html">Bar</a>|
 
       assert autolink_doc("[Foo](Foo Bar.md)", [ext: ".xhtml"] ++ opts) ==
                ~s|<a href="foo-bar.xhtml">Foo</a>|
@@ -417,10 +433,7 @@ defmodule ExDoc.Language.ElixirTest do
       ])
 
       options = [
-        skip_code_autolink_to: [
-          "AutolinkTest.Hidden",
-          "AutolinkTest.Hidden.foo/1"
-        ]
+        skip_code_autolink_to: &String.match?(&1, ~r/\AAutolinkTest\.Hidden/)
       ]
 
       assert autolink_doc("`AutolinkTest.Hidden`", options) ==
@@ -442,7 +455,7 @@ defmodule ExDoc.Language.ElixirTest do
 
     test "Erlang stdlib types" do
       assert autolink_spec(quote(do: t() :: :sets.set())) ==
-               ~s[t() :: <a href="https://www.erlang.org/doc/man/sets.html#type-set">:sets.set</a>()]
+               ~s[t() :: <a href="https://www.erlang.org/doc/apps/stdlib/sets.html#t:set/0">:sets.set</a>()]
     end
 
     test "escape special HTML characters" do
@@ -487,7 +500,9 @@ defmodule ExDoc.Language.ElixirTest do
     ExDoc.Refs.insert([
       {{:module, AutolinkTest.Foo}, :public},
       {{:function, AutolinkTest.Foo, :bar, 1}, :hidden},
-      {{:type, AutolinkTest.Foo, :bad, 0}, :hidden}
+      {{:type, AutolinkTest.Foo, :bad, 0}, :hidden},
+      {{:module, AutoLinkTest.Hidden}, :hidden},
+      {{:type, AutoLinkTest.Hidden, :my_type, 0}, :hidden}
     ])
 
     opts = [
@@ -505,6 +520,12 @@ defmodule ExDoc.Language.ElixirTest do
     assert_received {:warn, message, metadata}
     assert message =~ ~s|references function "AutolinkTest.Foo.bar/1" but it is hidden|
     assert metadata == [file: "foo.ex", line: 2]
+
+    assert warn(fn ->
+             assert autolink_doc("`t:AutoLinkTest.Hidden.my_type/0`", opts) ==
+                      ~s|<code class="inline">t:AutoLinkTest.Hidden.my_type/0</code>|
+           end) =~
+             ~s|documentation references type "t:AutoLinkTest.Hidden.my_type/0" but the module AutoLinkTest.Hidden is hidden|
 
     assert warn(fn ->
              assert autolink_doc("`t:AutolinkTest.Foo.bad/0`", opts) ==
@@ -663,7 +684,7 @@ defmodule ExDoc.Language.ElixirTest do
 
     opts = [
       warnings: :send,
-      skip_undefined_reference_warnings_on: ["MyModule"],
+      skip_undefined_reference_warnings_on: &(&1 in ["MyModule"]),
       module_id: "MyModule"
     ]
 
@@ -682,11 +703,13 @@ defmodule ExDoc.Language.ElixirTest do
   ]
 
   defp autolink_doc(text, options \\ []) when is_binary(text) do
+    config = struct!(ExDoc.Autolink, Keyword.merge(@default_options, options))
+
     text
-    |> ExDoc.Markdown.to_ast([])
-    |> ExDoc.Language.Elixir.autolink_doc(Keyword.merge(@default_options, options))
+    |> ExDoc.Markdown.to_ast(markdown_processor: ExDoc.Markdown.Earmark)
+    |> ExDoc.Language.Elixir.autolink_doc(config)
     |> then(fn [{:p, _, content, _}] -> content end)
-    |> ExDoc.DocAST.to_string()
+    |> ExDoc.DocAST.to_html()
   end
 
   defp warn(fun) when is_function(fun, 0) do
@@ -695,7 +718,8 @@ defmodule ExDoc.Language.ElixirTest do
     message
   end
 
-  defp autolink_spec(ast, options \\ []) do
-    ExDoc.Language.Elixir.autolink_spec(ast, Keyword.merge(@default_options, options))
+  defp autolink_spec(spec, options \\ []) do
+    config = struct!(ExDoc.Autolink, Keyword.merge(@default_options, options))
+    ExDoc.Language.Elixir.autolink_spec(spec, config)
   end
 end

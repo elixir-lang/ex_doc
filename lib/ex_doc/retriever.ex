@@ -7,23 +7,17 @@ defmodule ExDoc.Retriever do
     defexception [:message]
   end
 
-  alias ExDoc.{DocAST, GroupMatcher, Refs, Utils}
+  alias ExDoc.{Config, DocAST, Refs}
   alias ExDoc.Retriever.Error
 
   @doc """
-  Extract documentation from all modules in the specified directory or directories.
+  Extract documentation from all modules in the specified directories.
 
   Returns a tuple containing `{modules, filtered}`, using `config.filter_modules`
   as a filter criteria.
   """
-  @spec docs_from_dir(Path.t() | [Path.t()], ExDoc.Config.t()) ::
+  @spec docs_from_dir([Path.t()], ExDoc.Config.t()) ::
           {[ExDoc.ModuleNode.t()], [ExDoc.ModuleNode.t()]}
-  def docs_from_dir(dir, config) when is_binary(dir) do
-    dir
-    |> docs_from_dir({[], []}, config)
-    |> sort_modules(config)
-  end
-
   def docs_from_dir(dirs, config) when is_list(dirs) do
     dirs
     |> Enum.reduce({[], []}, &docs_from_dir(&1, &2, config))
@@ -50,8 +44,10 @@ defmodule ExDoc.Retriever do
   end
 
   defp docs_from_modules(modules, acc, config) do
-    Enum.reduce(modules, acc, fn module_name, {modules, filtered} = acc ->
-      case get_module(module_name, config) do
+    modules
+    |> Task.async_stream(&get_module(&1, config), timeout: :infinity)
+    |> Enum.reduce(acc, fn {:ok, result}, {modules, filtered} = acc ->
+      case result do
         {:error, _module} ->
           acc
 
@@ -69,7 +65,7 @@ defmodule ExDoc.Retriever do
 
   defp sort_modules(modules, config) when is_list(modules) do
     Enum.sort_by(modules, fn module ->
-      {GroupMatcher.group_index(config.groups_for_modules, module.group), module.nested_context,
+      {Config.index(config.groups_for_modules, module.group), module.nested_context,
        module.nested_title, module.id}
     end)
   end
@@ -104,7 +100,7 @@ defmodule ExDoc.Retriever do
             docs
 
           {:error, reason} ->
-            ExDoc.Utils.warn("skipping docs for module #{inspect(module)}, reason: #{reason}", [])
+            ExDoc.warn("skipping docs for module #{inspect(module)}, reason: #{reason}", [])
             false
         end
 
@@ -128,34 +124,34 @@ defmodule ExDoc.Retriever do
 
   defp generate_node(module, module_data, config) do
     source = %{
-      url: config.source_url_pattern,
-      path: module_data.source_file
+      url_pattern: config.source_url_pattern,
+      path: module_data.source_file,
+      relative_path: path_relative_to_cwd(module_data.source_file)
     }
 
-    {doc_line, doc_file, format, source_doc, doc, metadata} = get_module_docs(module_data, source)
+    {doc_line, doc_file, format, source_doc, doc_ast, metadata} =
+      get_module_docs(module_data, source, config)
 
-    # TODO: The default function groups must be returned by the language
-    groups_for_docs =
-      config.groups_for_docs ++
-        [
-          Types: &(&1[:__doc__] == :type),
-          Callbacks: &(&1[:__doc__] == :callback),
-          Functions: fn _ -> true end
-        ]
-
+    group_for_doc = config.group_for_doc
     annotations_for_docs = config.annotations_for_docs
 
-    docs_groups = Enum.map(groups_for_docs, &elem(&1, 0)) |> Enum.uniq()
-    function_docs = get_docs(module_data, source, groups_for_docs, annotations_for_docs)
+    {docs, nodes_groups} =
+      get_docs(module_data, source, group_for_doc, annotations_for_docs, config)
 
-    docs =
-      function_docs ++
-        get_callbacks(module_data, source, groups_for_docs, annotations_for_docs)
+    docs = ExDoc.Utils.natural_sort_by(docs, &"#{&1.name}/#{&1.arity}")
 
-    types = get_types(module_data, source, groups_for_docs, annotations_for_docs)
+    moduledoc_groups = Map.get(metadata, :groups, [])
 
-    metadata = Map.put(metadata, :__doc__, module_data.type)
-    group = GroupMatcher.match_module(config.groups_for_modules, module, module_data.id, metadata)
+    docs_groups =
+      get_docs_groups(
+        moduledoc_groups ++ config.docs_groups ++ module_data.default_groups,
+        nodes_groups,
+        docs,
+        config
+      )
+
+    metadata = Map.put(metadata, :kind, module_data.type)
+    group = Config.match_module(config.groups_for_modules, module, module_data.id, metadata)
     {nested_title, nested_context} = module_data.nesting_info || {nil, nil}
 
     %ExDoc.ModuleNode{
@@ -168,13 +164,11 @@ defmodule ExDoc.Retriever do
       type: module_data.type,
       deprecated: metadata[:deprecated],
       docs_groups: docs_groups,
-      docs: ExDoc.Utils.natural_sort_by(docs, &"#{&1.name}/#{&1.arity}"),
-      doc_format: format,
-      doc: doc,
+      doc: normalize_doc_ast(doc_ast, "module-"),
       source_doc: source_doc,
+      source_format: format,
       moduledoc_line: doc_line,
       moduledoc_file: doc_file,
-      typespecs: ExDoc.Utils.natural_sort_by(types, &"#{&1.name}/#{&1.arity}"),
       source_url: source_link(source, module_data.source_line),
       language: module_data.language,
       annotations: List.wrap(metadata[:tags]),
@@ -190,96 +184,85 @@ defmodule ExDoc.Retriever do
     nil
   end
 
-  # Module Helpers
+  defp normalize_doc_ast(doc_ast, prefix) do
+    doc_ast
+    |> DocAST.add_ids_to_headers([:h2, :h3], prefix)
+  end
 
-  defp get_module_docs(module_data, source) do
+  # Helpers
+
+  defp get_module_docs(module_data, source, config) do
     {:docs_v1, anno, _, format, moduledoc, metadata, _} = module_data.docs
     doc_file = anno_file(anno, source)
     doc_line = anno_line(anno)
-    options = [file: doc_file, line: doc_line + 1]
+    options = [file: doc_file, line: doc_line + 1, markdown_processor: config.markdown_processor]
     {doc_line, doc_file, format, moduledoc, doc_ast(format, moduledoc, options), metadata}
   end
 
-  ## Function helpers
+  defp get_docs(module_data, source, group_for_doc, annotations_for_docs, config) do
+    {:docs_v1, _, _, _, _, _, docs} = module_data.docs
 
-  defp get_docs(module_data, source, groups_for_docs, annotations_for_docs) do
-    {:docs_v1, _, _, _, _, _, doc_elements} = module_data.docs
+    {nodes, groups} =
+      for doc <- docs,
+          doc_data = module_data.language.doc_data(doc, module_data) do
+        {_node, _group} =
+          get_doc(doc, doc_data, module_data, source, group_for_doc, annotations_for_docs, config)
+      end
+      |> Enum.unzip()
 
-    nodes =
-      Enum.flat_map(doc_elements, fn doc_element ->
-        case module_data.language.function_data(doc_element, module_data) do
-          :skip ->
-            []
-
-          function_data ->
-            [
-              get_function(
-                doc_element,
-                function_data,
-                source,
-                module_data,
-                groups_for_docs,
-                annotations_for_docs
-              )
-            ]
-        end
-      end)
-
-    filter_defaults(nodes)
+    {filter_defaults(nodes), groups}
   end
 
-  defp get_function(
-         doc_element,
-         function_data,
-         source,
-         module_data,
-         groups_for_docs,
-         annotations_for_docs
-       ) do
+  defp get_doc(doc, doc_data, module_data, source, group_for_doc, annotations_for_docs, config) do
     {:docs_v1, _, _, content_type, _, module_metadata, _} = module_data.docs
-    {{type, name, arity}, anno, signature, source_doc, metadata} = doc_element
+    {{type, name, arity}, anno, _signature, source_doc, metadata} = doc
     doc_file = anno_file(anno, source)
     doc_line = anno_line(anno)
 
-    source_url =
-      source_link(function_data[:source_file], source, function_data.source_line)
+    metadata =
+      Map.merge(
+        %{kind: type, name: name, arity: arity, module: module_data.module},
+        metadata
+      )
+
+    source_url = source_link(doc_data.source_file, source, doc_data.source_line)
 
     annotations =
       annotations_for_docs.(metadata) ++
-        annotations_from_metadata(metadata, module_metadata) ++ function_data.extra_annotations
+        annotations_from_metadata(metadata, module_metadata) ++ doc_data.extra_annotations
 
     defaults = get_defaults(name, arity, Map.get(metadata, :defaults, 0))
 
     doc_ast =
-      (source_doc && doc_ast(content_type, source_doc, file: doc_file, line: doc_line + 1)) ||
-        function_data.doc_fallback.()
+      doc_ast(content_type, source_doc,
+        file: doc_file,
+        line: doc_line + 1,
+        markdown_processor: config.markdown_processor
+      ) ||
+        doc_data.doc_fallback.()
 
-    group =
-      GroupMatcher.match_function(
-        groups_for_docs,
-        Map.merge(
-          %{kind: type, name: name, arity: arity, module: module_data.module},
-          metadata
-        )
-      )
+    group = normalize_group(group_for_doc.(metadata) || doc_data.default_group)
+    id = doc_data.id_key <> nil_or_name(name, arity)
 
-    %ExDoc.FunctionNode{
-      id: nil_or_name(name, arity),
+    doc_node = %ExDoc.DocNode{
+      id: id,
       name: name,
       arity: arity,
       deprecated: metadata[:deprecated],
-      doc: doc_ast,
+      doc: normalize_doc_ast(doc_ast, id <> "-"),
       source_doc: source_doc,
       doc_line: doc_line,
       doc_file: doc_file,
       defaults: ExDoc.Utils.natural_sort_by(defaults, fn {name, arity} -> "#{name}/#{arity}" end),
-      signature: signature(signature),
-      specs: function_data.specs,
+      signature: signature(doc_data.signature),
+      source_specs: doc_data.specs,
       source_url: source_url,
-      type: type,
-      group: group,
+      type: doc_data.type,
+      group: group.title,
       annotations: annotations
     }
+
+    {doc_node, group}
   end
 
   defp get_defaults(_name, _arity, 0), do: []
@@ -300,128 +283,64 @@ defmodule ExDoc.Retriever do
     end)
   end
 
-  ## Callback helpers
+  defp get_docs_groups(module_groups, nodes_groups, doc_nodes, config) do
+    module_groups = Enum.map(module_groups, &normalize_group/1)
 
-  defp get_callbacks(
-         %{type: :behaviour} = module_data,
-         source,
-         groups_for_docs,
-         annotations_for_docs
-       ) do
-    {:docs_v1, _, _, _, _, _, docs} = module_data.docs
+    nodes_groups_descriptions = Map.new(nodes_groups, &{&1.title, &1.description})
 
-    for {{kind, _, _}, _, _, _, _} = doc <- docs, kind in module_data.callback_types do
-      get_callback(doc, source, groups_for_docs, module_data, annotations_for_docs)
-    end
+    # Doc nodes already have normalized groups
+    nodes_groups = ExDoc.Utils.natural_sort_by(nodes_groups, & &1.title)
+    normal_groups = module_groups ++ nodes_groups
+    nodes_by_group_title = Enum.group_by(doc_nodes, & &1.group)
+
+    {docs_groups, _} =
+      Enum.flat_map_reduce(normal_groups, %{}, fn
+        group, seen when is_map_key(seen, group.title) ->
+          {[], seen}
+
+        group, seen ->
+          seen = Map.put(seen, group.title, true)
+
+          case Map.get(nodes_by_group_title, group.title, []) do
+            [] ->
+              {[], seen}
+
+            child_nodes ->
+              group = finalize_group(group, child_nodes, nodes_groups_descriptions, config)
+              {[group], seen}
+          end
+      end)
+
+    docs_groups
   end
 
-  defp get_callbacks(_, _, _, _), do: []
+  defp finalize_group(group, doc_nodes, description_fallbacks, config) do
+    description =
+      case group.description do
+        nil -> Map.get(description_fallbacks, group.title)
+        text -> text
+      end
 
-  defp get_callback(callback, source, groups_for_docs, module_data, annotations_for_docs) do
-    callback_data = module_data.language.callback_data(callback, module_data)
+    doc_ast =
+      case description do
+        nil ->
+          nil
 
-    {:docs_v1, _, _, content_type, _, module_metadata, _} = module_data.docs
-    {{kind, name, arity}, anno, _signature, source_doc, metadata} = callback
-    doc_file = anno_file(anno, source)
-    doc_line = anno_line(anno)
+        text ->
+          doc_ast =
+            doc_ast("text/markdown", %{"en" => text},
+              markdown_processor: config.markdown_processor
+            )
 
-    source_url =
-      source_link(callback_data[:source_file], source, callback_data.source_line)
+          sub_id = ExDoc.Utils.text_to_id(group.title)
+          normalize_doc_ast(doc_ast, "group-#{sub_id}-")
+      end
 
-    signature = signature(callback_data.signature)
-    specs = callback_data.specs
-
-    annotations =
-      annotations_for_docs.(metadata) ++
-        callback_data.extra_annotations ++ annotations_from_metadata(metadata, module_metadata)
-
-    doc_ast = doc_ast(content_type, source_doc, file: doc_file, line: doc_line + 1)
-
-    metadata = Map.put(metadata, :__doc__, :callback)
-
-    group =
-      GroupMatcher.match_function(
-        groups_for_docs,
-        Map.merge(
-          %{kind: kind, name: name, arity: arity, module: module_data.module},
-          metadata
-        )
-      )
-
-    %ExDoc.FunctionNode{
-      id: "c:" <> nil_or_name(name, arity),
-      name: name,
-      arity: arity,
-      deprecated: metadata[:deprecated],
+    %ExDoc.DocGroupNode{
+      title: group.title,
+      description: description,
       doc: doc_ast,
-      source_doc: source_doc,
-      doc_line: doc_line,
-      doc_file: doc_file,
-      signature: signature,
-      specs: specs,
-      source_url: source_url,
-      type: kind,
-      annotations: annotations,
-      group: group
-    }
-  end
-
-  ## Typespecs
-
-  defp get_types(module_data, source, groups_for_docs, annotations_for_docs) do
-    {:docs_v1, _, _, _, _, _, docs} = module_data.docs
-
-    for {{:type, _, _}, _, _, content, _} = doc <- docs, content != :hidden do
-      get_type(doc, source, groups_for_docs, module_data, annotations_for_docs)
-    end
-  end
-
-  defp get_type(type_entry, source, groups_for_docs, module_data, annotations_for_docs) do
-    {:docs_v1, _, _, content_type, _, module_metadata, _} = module_data.docs
-    {{kind, name, arity}, anno, _signature, source_doc, metadata} = type_entry
-    doc_file = anno_file(anno, source)
-    doc_line = anno_line(anno)
-
-    type_data = module_data.language.type_data(type_entry, module_data)
-
-    source_url =
-      source_link(type_data[:source_file], source, type_data.source_line)
-
-    annotations = annotations_from_metadata(metadata, module_metadata)
-
-    signature = signature(type_data.signature)
-
-    annotations =
-      annotations_for_docs.(metadata) ++
-        if type_data.type == :opaque, do: ["opaque" | annotations], else: annotations
-
-    doc_ast = doc_ast(content_type, source_doc, file: doc_file, line: doc_line + 1)
-    metadata = Map.put(metadata, :__doc__, :type)
-
-    group =
-      GroupMatcher.match_function(
-        groups_for_docs,
-        Map.merge(
-          %{kind: kind, name: name, arity: arity, module: module_data.module},
-          metadata
-        )
-      )
-
-    %ExDoc.TypeNode{
-      id: "t:" <> nil_or_name(name, arity),
-      name: name,
-      arity: arity,
-      type: type_data.type,
-      spec: type_data.spec,
-      deprecated: metadata[:deprecated],
-      doc: doc_ast,
-      source_doc: source_doc,
-      doc_line: doc_line,
-      doc_file: doc_file,
-      signature: signature,
-      source_url: source_url,
-      annotations: annotations,
-      group: group
+      docs: doc_nodes
     }
   end
 
@@ -449,41 +368,48 @@ defmodule ExDoc.Retriever do
   defp anno_line(line) when is_integer(line), do: abs(line)
   defp anno_line(anno), do: anno |> :erl_anno.line() |> abs()
 
-  defp anno_file(anno) do
+  defp anno_file(anno, source) do
     case :erl_anno.file(anno) do
       :undefined ->
-        nil
+        source.relative_path
 
       file ->
-        file
+        source.path
+        |> Path.dirname()
+        |> Path.join(file)
+        |> path_relative_to_cwd()
     end
-  end
-
-  defp anno_file(anno, source) do
-    if file = anno_file(anno) do
-      Path.join(Path.dirname(source.path), file)
-    else
-      source.path
-    end
-    |> path_relative_to_cwd(force: true)
   end
 
   # TODO: Remove when we require Elixir 1.16
   if function_exported?(Path, :relative_to_cwd, 2) do
-    defp path_relative_to_cwd(path, options), do: Path.relative_to_cwd(path, options)
+    defp path_relative_to_cwd(path), do: Path.relative_to_cwd(path, force: true)
   else
-    defp path_relative_to_cwd(path, _options), do: Path.relative_to_cwd(path)
+    defp path_relative_to_cwd(path), do: Path.relative_to_cwd(path)
   end
 
   defp source_link(nil, source, line), do: source_link(source, line)
 
-  defp source_link(file, source, line) do
-    source_link(%{source | path: file}, line)
+  defp source_link(file, %{url_pattern: url_pattern}, line) do
+    url_pattern.(path_relative_to_cwd(file), line)
   end
 
-  defp source_link(%{path: _, url: nil}, _line), do: nil
+  defp source_link(%{url_pattern: url_pattern, relative_path: path}, line) do
+    url_pattern.(path, line)
+  end
 
-  defp source_link(source, line) do
-    Utils.source_url_pattern(source.url, source.path |> Path.relative_to(File.cwd!()), line)
+  defp normalize_group(group) do
+    case group do
+      %{title: title, description: description}
+      when is_binary(title) and (is_binary(description) or is_nil(description)) ->
+        %{group | title: title, description: description}
+
+      kw when is_list(kw) ->
+        true = Keyword.keyword?(kw)
+        %{title: to_string(Keyword.fetch!(kw, :title)), description: kw[:description]}
+
+      title when is_binary(title) when is_atom(title) ->
+        %{title: to_string(title), description: nil}
+    end
   end
 end
