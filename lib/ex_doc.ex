@@ -138,14 +138,19 @@ defmodule ExDoc do
 
     * `:source_beam` - Path to the beam directory; default: mix's compile path.
 
-    * `:source_url` - The source URL fallback if `:source_url` is not given at the project
-      configuration. See the following sections.
+    * `:source_url` - The URL of the source repository. See the following sections.
 
     * `:source_ref` - The branch/commit/tag used for source link inference.
       Default: "main".
 
+    * `:source_directory` - The project's directory relative to the repository root,
+      for example `"apps/my_app"`. Omit it for a project at the root. ExDoc uses this
+      directory when inferring source links. An explicit `:source_url_pattern`
+      already specifies the full path.
+
     * `:source_url_pattern` - Public URL of the project for source links. This is derived
-      automatically from the project's `:source_url` and `:source_ref` when using one of
+      automatically from the project's `:source_url`, `:source_ref` and optional
+      `:source_directory` when using one of
       the supported public hosting services (currently GitHub, GitLab, Bitbucket, or Tangled).
       If you are using one of those services with their default public hostname, you do not
       need to set this configuration.
@@ -192,13 +197,6 @@ defmodule ExDoc do
           ...
           version: @version,
           source_url: "https://github.com/USER/PROJECT",
-          docs: &docs/0
-        ]
-      end
-
-      def docs do
-        [
-          ...
           source_ref: "v#{@version}"
         ]
       end

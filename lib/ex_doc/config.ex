@@ -58,7 +58,11 @@ defmodule ExDoc.Config do
 
     source_url_pattern =
       Keyword.get_lazy(options, :source_url_pattern, fn ->
-        guess_url(options[:source_url], options[:source_ref] || @default_source_ref)
+        guess_url(
+          options[:source_url],
+          options[:source_ref] || @default_source_ref,
+          options[:source_directory]
+        )
       end)
 
     preconfig = %__MODULE__{
@@ -164,9 +168,9 @@ defmodule ExDoc.Config do
           ":source_url_pattern must be a string, a two-arity function or nil, got: #{inspect(other)}"
   end
 
-  defp guess_url(url, ref) do
+  defp guess_url(url, ref, directory) do
     with {:ok, host_with_path} <- http_or_https(url),
-         {:ok, pattern} <- known_pattern(host_with_path, ref) do
+         {:ok, pattern} <- known_pattern(host_with_path, source_prefix(ref, directory)) do
       "https://" <> append_slash(host_with_path) <> pattern
     else
       _ -> url
@@ -181,6 +185,19 @@ defmodule ExDoc.Config do
 
   defp http_or_https(_),
     do: :error
+
+  defp source_prefix(ref, nil), do: encode_path(ref)
+
+  defp source_prefix(ref, directory) do
+    unless is_binary(directory) and not String.contains?(directory, "\\") and
+             Enum.all?(String.split(directory, "/"), &(&1 not in ["", ".", ".."])) do
+      raise ArgumentError, ":source_directory must be a relative directory within the repository"
+    end
+
+    encode_path(ref <> "/" <> directory)
+  end
+
+  defp encode_path(path), do: URI.encode(path, &(&1 == ?/ or URI.char_unreserved?(&1)))
 
   defp known_pattern("github.com/" <> _, ref),
     do: {:ok, "blob/#{ref}/%{path}#L%{line}"}
