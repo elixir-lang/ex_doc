@@ -10,10 +10,10 @@
   padding: 0.7rem 1.2rem 0.7rem 2.8rem;
   text-align: left;
   font-weight: 400;
-  border-radius: var(--borderRadius-base);
-  border: 1px solid hsl(from var(--tipHeading) h s l / 15%);
-  background-color: var(--tipBackground);
-  color: var(--tipHeading);
+  border-radius: var(--border-radius-base);
+  border: 1px solid hsl(from var(--tip-heading) h s l / 15%);
+  background-color: var(--tip-background);
+  color: var(--tip-heading);
   transition: opacity 0.4s ease-in-out, transform 0.3s ease-out;
   cursor: default;
 

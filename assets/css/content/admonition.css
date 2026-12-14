@@ -1,52 +1,52 @@
 /* See general.css for base admonition styles - they are shared with blockquote */
 
 .content-inner section.admonition {
-  --admonitionBackground: transparent;
-  --admonitionHeading: var(--contrast);
+  --admonition-background: transparent;
+  --admonition-heading: var(--contrast);
 
-  background-color: var(--admonitionBackground);
-  border-radius: var(--borderRadius-base);
+  background-color: var(--admonition-background);
+  border-radius: var(--border-radius-base);
 
   &.warning {
-    --admonitionBackground: var(--warningBackground);
-    --admonitionHeading: var(--warningHeading);
-    --admonitionPrintHeading: hsl(var(--warningHue), 90%, 40%);
-    --admonitionIcon: var(--icon-error-warning);
+    --admonition-background: var(--warning-background);
+    --admonition-heading: var(--warning-heading);
+    --admonition-print-heading: hsl(var(--warning-hue), 90%, 40%);
+    --admonition-icon: var(--icon-error-warning);
   }
   &.error {
-    --admonitionBackground: var(--errorBackground);
-    --admonitionHeading: var(--errorHeading);
-    --admonitionPrintHeading: hsl(var(--errorHue), 80%, 40%);
-    --admonitionIcon: var(--icon-error-warning);
+    --admonition-background: var(--error-background);
+    --admonition-heading: var(--error-heading);
+    --admonition-print-heading: hsl(var(--error-hue), 80%, 40%);
+    --admonition-icon: var(--icon-error-warning);
   }
   &.info {
-    --admonitionBackground: var(--infoBackground);
-    --admonitionHeading: var(--infoHeading);
-    --admonitionPrintHeading: hsl(var(--infoHue), 80%, 40%);
-    --admonitionIcon: var(--icon-information);
+    --admonition-background: var(--info-background);
+    --admonition-heading: var(--info-heading);
+    --admonition-print-heading: hsl(var(--info-hue), 80%, 40%);
+    --admonition-icon: var(--icon-information);
   }
   &.neutral {
-    --admonitionBackground: var(--neutralBackground);
-    --admonitionHeading: var(--neutralHeading);
-    --admonitionPrintHeading: hsl(var(--neutralHue), 30%, 40%);
-    --admonitionIcon: var(--icon-double-quotes-l);
+    --admonition-background: var(--neutral-background);
+    --admonition-heading: var(--neutral-heading);
+    --admonition-print-heading: hsl(var(--neutral-hue), 30%, 40%);
+    --admonition-icon: var(--icon-double-quotes-l);
   }
   &.tip {
-    --admonitionBackground: var(--tipBackground);
-    --admonitionHeading: var(--tipHeading);
-    --admonitionPrintHeading: hsl(var(--tipHue), 50%, 40%);
-    --admonitionIcon: var(--icon-information);
+    --admonition-background: var(--tip-background);
+    --admonition-heading: var(--tip-heading);
+    --admonition-print-heading: hsl(var(--tip-hue), 50%, 40%);
+    --admonition-icon: var(--icon-information);
   }
 
   & > .admonition-title {
-    color: var(--admonitionHeading);
+    color: var(--admonition-heading);
     padding-left: 2.2rem;
     font-weight: 700;
     font-style: normal;
 
     &::before {
-      content: var(--admonitionIcon);
-      color: var(--admonitionHeading);
+      content: var(--admonition-icon);
+      color: var(--admonition-heading);
       position: absolute;
       left: 1rem;
       font-size: 1.8rem;
@@ -71,12 +71,12 @@
 
   @media print {
     &:is(.warning, .error, .info, .neutral, .tip) {
-      border-color: hsl(from var(--admonitionHeading) h s l / 15%);
+      border-color: hsl(from var(--admonition-heading) h s l / 15%);
     }
 
     & > .admonition-title {
       &, &::before {
-        color: var(--admonitionPrintHeading, var(--admonitionHeading));
+        color: var(--admonition-print-heading, var(--admonition-heading));
       }
     }
   }

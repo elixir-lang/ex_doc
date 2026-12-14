@@ -18,7 +18,6 @@ defmodule ExDoc.Config do
             groups_for_extras: [],
             source_url_pattern: &__MODULE__.source_url_pattern/2,
             nest_modules_by_prefix: [],
-            proglang: :elixir,
             markdown_processor: {ExDoc.Markdown.Earmark, []}
 
   @type t :: %__MODULE__{
@@ -31,12 +30,10 @@ defmodule ExDoc.Config do
           groups_for_extras: [{binary(), term()}],
           source_url_pattern: (String.t(), integer() -> String.t() | nil),
           nest_modules_by_prefix: [String.t()],
-          proglang: :elixir | :erlang,
           markdown_processor: {module(), keyword()} | module()
         }
 
   def build(options) do
-    proglang = Keyword.get(options, :proglang, :elixir)
     filter_modules = Keyword.get(options, :filter_modules, &filter_modules/2)
     nest_modules_by_prefix = Keyword.get(options, :nest_modules_by_prefix, [])
 
@@ -76,7 +73,6 @@ defmodule ExDoc.Config do
             [Deprecated: &deprecated?/1, Exceptions: &exception?/1]
         ),
       nest_modules_by_prefix: normalize_nest_modules_by_prefix(nest_modules_by_prefix),
-      proglang: normalize_proglang(proglang),
       source_url_pattern: normalize_source_url_pattern(source_url_pattern)
     }
 
@@ -91,18 +87,6 @@ defmodule ExDoc.Config do
   end
 
   # Helper functions
-
-  defp normalize_proglang(binary) when is_binary(binary) do
-    binary |> String.to_atom() |> normalize_proglang()
-  end
-
-  defp normalize_proglang(proglang) when proglang in [:elixir, :erlang] do
-    proglang
-  end
-
-  defp normalize_proglang(proglang) do
-    raise ArgumentError, "#{inspect(proglang)} is not supported"
-  end
 
   defp normalize_filter_modules(string) when is_binary(string),
     do: normalize_filter_modules(Regex.compile!(string))

@@ -25,21 +25,21 @@
 }
 
 .content-inner code {
-  font-family: var(--monoFontFamily);
+  font-family: var(--mono-font-family);
   font-style: normal;
   line-height: 24px;
   font-weight: 400;
   font-size: var(--text-sm);
-  background-color: var(--codeBackground);
+  background-color: var(--code-background);
   vertical-align: baseline;
-  border-radius: var(--borderRadius-sm);
+  border-radius: var(--border-radius-sm);
   padding: 0.1em 0.2em;
-  border: 1px solid var(--codeBorder);
+  border: 1px solid var(--code-border);
   text-transform: none;
 }
 
 .content-inner code.inline {
-  border-radius: var(--borderRadius-sm);
+  border-radius: var(--border-radius-sm);
   word-wrap: break-word;
 }
 
@@ -53,7 +53,7 @@
 }
 
 .content-inner pre {
-  margin: var(--baseLineHeight) 0;
+  margin: var(--base-line-height) 0;
 }
 
 .content-inner pre code {
@@ -82,11 +82,11 @@
   left: 12px;
   padding: 2px 4px;
   font-size: var(--text-xs);
-  font-family: var(--monoFontFamily);
+  font-family: var(--mono-font-family);
   line-height: 1;
-  color: var(--textHeaders);
-  background-color: var(--codeBackground);
-  border: 1px solid var(--codeBorder);
+  color: var(--text-headers);
+  background-color: var(--code-background);
+  border: 1px solid var(--code-border);
   border-bottom: 0;
   border-radius: 2px;
 }

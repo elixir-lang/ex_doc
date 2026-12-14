@@ -3,7 +3,7 @@
   line-height: 1.6875em;
   position: relative;
   background-color: var(--background);
-  color: var(--textBody);
+  color: var(--text-body);
 
   & .heading-with-actions {
     display: flex;
@@ -60,11 +60,11 @@
   }
 
   & :is(h1, h2, h3, h4, h5, h6) {
-    font-family: var(--sansFontFamily);
+    font-family: var(--sans-font-family);
     font-weight: 700;
     line-height: 1.5em;
     word-wrap: break-word;
-    color: var(--textHeaders);
+    color: var(--text-headers);
   }
 
   & div.group-description {
@@ -134,7 +134,7 @@
   }
 
   & .icon-action {
-    color: var(--iconAction);
+    color: var(--icon-action);
     text-decoration: none;
     border: none;
     transition: var(--transition-colors);
@@ -142,11 +142,11 @@
     cursor: pointer;
 
     &:hover {
-      color: var(--iconActionHover);
+      color: var(--icon-action-hover);
     }
 
     &:visited {
-      color: var(--iconAction);
+      color: var(--icon-action);
     }
   }
 
@@ -159,7 +159,7 @@
   }
 
   & .note {
-    color: var(--iconAction);
+    color: var(--icon-action);
     font-size: var(--text-xs);
     font-weight: normal;
   }
@@ -169,7 +169,7 @@
     margin: 1.5625em 0;
     padding: 0 1.2rem;
     overflow: auto;
-    border-radius: var(--borderRadius-base);
+    border-radius: var(--border-radius-base);
 
     & :is(h1, h2, h3, h4, h5, h6) {
       margin: 1.25rem 0;
@@ -184,9 +184,9 @@
     }
 
     & :is(code, pre code) {
-      background-color: var(--admCodeBackground);
-      border: 1px solid var(--admCodeBorder);
-      color: var(--admCodeColor);
+      background-color: var(--adm-code-background);
+      border: 1px solid var(--adm-code-border);
+      color: var(--adm-code-color);
     }
 
     & :is(a, a:visited) {
@@ -205,13 +205,13 @@
   }
 
   & blockquote {
-    border-left: 3px solid var(--blockquoteBorder);
-    background-color: var(--blockquoteBackground);
+    border-left: 3px solid var(--blockquote-border);
+    background-color: var(--blockquote-background);
   }
 
   @media print {
     & :is(blockquote, section.admonition) {
-      border: 2px solid hsl(from var(--textBody) h s l / 15%);
+      border: 2px solid hsl(from var(--text-body) h s l / 15%);
 
       & :is(code, pre code) {
         border-color: var(--gray400);
@@ -233,18 +233,18 @@
 
   & th {
     text-align: left;
-    font-family: var(--sansFontFamily);
+    font-family: var(--sans-font-family);
     font-weight: 700;
     padding-bottom: 0.5em;
     white-space: nowrap;
   }
 
   & thead tr {
-    border-bottom: 1px solid var(--tableHeadBorder);
+    border-bottom: 1px solid var(--table-head-border);
   }
 
   & tbody tr {
-    border-bottom: 1px solid var(--tableBodyBorder);
+    border-bottom: 1px solid var(--table-body-border);
 
     &:last-child {
       border-bottom: none;
@@ -285,7 +285,7 @@
 
     & i {
       font-size: var(--icon-size);
-      color: var(--mainLight);
+      color: var(--main-light);
       top: -2px;
       margin-left: calc(-1 * (var(--icon-size) + var(--icon-spacing)));
       padding-right: var(--icon-spacing);

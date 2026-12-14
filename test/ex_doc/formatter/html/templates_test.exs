@@ -185,17 +185,22 @@ defmodule ExDoc.Formatter.HTML.TemplatesTest do
 
   describe "footer_template" do
     test "display built with footer by proglang option", context do
-      content = Templates.footer_template(formatter_config(context, proglang: :erlang), nil)
+      content =
+        Templates.footer_template(formatter_config(context, proglang: ExDoc.Language.Erlang), nil)
 
       assert content =~
                ~r{<a href="https://erlang.org" title="Erlang" target="_blank" translate="no">Erlang programming language</a>}
 
-      content = Templates.footer_template(formatter_config(context, proglang: :elixir), nil)
+      content =
+        Templates.footer_template(formatter_config(context, proglang: ExDoc.Language.Elixir), nil)
 
       assert content =~
                ~r{<a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>}
 
-      assert Templates.footer_template(formatter_config(context, proglang: :elixir), nil) ==
+      assert Templates.footer_template(
+               formatter_config(context, proglang: ExDoc.Language.Elixir),
+               nil
+             ) ==
                Templates.footer_template(formatter_config(context), nil)
 
       refute Templates.footer_template(formatter_config(context, footer: false), nil) =~

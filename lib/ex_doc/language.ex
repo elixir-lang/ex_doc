@@ -105,12 +105,38 @@ defmodule ExDoc.Language do
   @callback format_spec(spec :: term()) :: iodata()
 
   @doc """
-  Returns information for syntax highlighting.
+  Returns information about the language.
+
+    * `:id` - the language identifier, used to tag code blocks
+      and in the search data
+
+    * `:name` - the display name of the language
+
+    * `:url` - the language website
+
+    * `:lexer` - a `{module, opts}` tuple with the Makeup lexer
+      used to highlight code blocks without an explicit language
+
+    * `:light_theme` - a map of CSS custom properties to their values,
+      applied to the light theme. Keys are atoms without the leading
+      `--` and with underscores in place of dashes, so `main_dark`
+      sets `--main-dark`
+
+    * `:dark_theme` - a map in the same format as `:light_theme`,
+      applied on top of it when the dark theme is enabled
+
+  The light theme must define at least the following properties:
+  `main`, `main_dark`, `main_darkest`, `main_light`, `main_lightest`,
+  `search_bar_focus_color`, `search_bar_border_color`, `link_color`,
+  and `link_visited_color`.
   """
-  @callback highlight_info() :: %{
-              language_name: String.t(),
-              lexer: module(),
-              opts: keyword()
+  @callback info() :: %{
+              id: String.t(),
+              name: String.t(),
+              url: String.t(),
+              lexer: {module(), keyword()},
+              light_theme: %{atom() => String.t()},
+              dark_theme: %{atom() => String.t()}
             }
 
   @doc """
@@ -156,15 +182,22 @@ defmodule ExDoc.Language do
             ) ::
               nil | String.t()
 
-  def get(:elixir, _module), do: {:ok, ExDoc.Language.Elixir}
-  def get(:erlang, _module), do: {:ok, ExDoc.Language.Erlang}
+  @doc """
+  Returns the language implementation for the given `language`.
 
-  def get(language, module) when is_atom(language) and is_atom(module) do
-    ExDoc.warn(
-      "skipping module #{module}, reason: unsupported language (#{language})",
-      []
-    )
+  Custom languages can be registered via the `:languages`
+  application environment of `:ex_doc`. Raises if the language
+  is not supported.
+  """
+  def fetch!(language, module) when is_atom(language) and is_atom(module) do
+    Application.get_env(:ex_doc, :languages)[language] || default_for!(language, module)
+  end
 
-    :error
+  defp default_for!(:elixir, _module), do: ExDoc.Language.Elixir
+  defp default_for!(:erlang, _module), do: ExDoc.Language.Erlang
+
+  defp default_for!(language, module) do
+    raise ArgumentError,
+          "cannot generate docs for module #{inspect(module)}, reason: unsupported language (#{inspect(language)})"
   end
 end

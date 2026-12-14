@@ -126,7 +126,7 @@ defmodule ExDoc.Retriever do
 
   defp get_module(module, {:docs_v1, _, language, _, _, _metadata, _} = docs_chunk, config) do
     with {:module, _} <- ensure_loaded(module),
-         {:ok, language} <- ExDoc.Language.get(language, module),
+         language = ExDoc.Language.fetch!(language, module),
          %{} = module_data <- language.module_data(module, docs_chunk, config) do
       {:ok, generate_node(module, module_data, config)}
     else
@@ -146,14 +146,17 @@ defmodule ExDoc.Retriever do
     end
   end
 
+  # Refs for modules without docs are left for Refs to fetch on demand,
+  # as computing them requires loading the module, which would serialize
+  # these tasks on the code server.
   defp docs_chunk(module, result) do
-    Refs.insert_from_chunk(module, result)
-
     case result do
       {:docs_v1, _, _, _, :hidden, _, _} ->
+        Refs.insert_from_chunk(module, result)
         false
 
       {:docs_v1, _, _, _, _, _, _} = docs ->
+        Refs.insert_from_chunk(module, result)
         docs
 
       {:error, :chunk_not_found} ->

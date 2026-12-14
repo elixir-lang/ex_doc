@@ -5,7 +5,7 @@
     justify-content: space-between;
     margin: 0;
     padding: 6px 0 8px;
-    border-bottom: 1px solid var(--settingsSectionBorder);
+    border-bottom: 1px solid var(--settings-section-border);
 
     &:last-of-type {
       border-bottom-style: none;
@@ -22,9 +22,9 @@
   }
 
   & kbd > kbd {
-    background-color: var(--settingsInputBorder);
+    background-color: var(--settings-input-border);
     color: var(--contrast);
-    border-radius: var(--borderRadius-sm);
+    border-radius: var(--border-radius-sm);
     font-family: inherit;
     font-weight: bold;
     display: inline-block;

@@ -229,11 +229,27 @@ defmodule ExDoc.Language.Erlang do
   end
 
   @impl true
-  def highlight_info() do
+  def info() do
     %{
-      language_name: "erlang",
-      lexer: Makeup.Lexers.ErlangLexer,
-      opts: []
+      id: "erlang",
+      name: "Erlang",
+      url: "https://erlang.org",
+      lexer: {Makeup.Lexers.ErlangLexer, []},
+      light_theme: %{
+        main: "hsl(0, 100%, 44%)",
+        main_dark: "hsl(0, 100%, 34%)",
+        main_darkest: "hsl(0, 100%, 24%)",
+        main_light: "hsl(0, 100%, 64%)",
+        main_lightest: "hsl(0, 100%, 74%)",
+        search_bar_focus_color: "hsl(0, 100%, 50%)",
+        search_bar_border_color: "rgb(255, 71, 71, 0.1)",
+        link_color: "hsl(212, 96%, 45%)",
+        link_visited_color: "hsl(212, 96%, 40%)"
+      },
+      dark_theme: %{
+        link_color: "hsl(212, 56%, 72%)",
+        link_visited_color: "hsl(212, 56%, 67%)"
+      }
     }
   end
 

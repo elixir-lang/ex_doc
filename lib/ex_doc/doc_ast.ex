@@ -305,14 +305,14 @@ defmodule ExDoc.DocAST do
   Highlights the code blocks in the AST.
   """
   def highlight(ast, language, opts \\ []) do
-    highlight_info = language.highlight_info()
+    info = language.info()
 
     map_tags(ast, fn
       {:pre, pre_attrs, [{:code, code_attrs, [code], code_meta}], pre_meta} = ast
       when is_binary(code) ->
         {lang, code_attrs} = Keyword.pop(code_attrs, :class, "")
 
-        case pick_language_and_lexer(lang, highlight_info, code) do
+        case pick_language_and_lexer(lang, info, code) do
           {_lang, nil, _lexer_opts} ->
             ast
 
@@ -349,19 +349,19 @@ defmodule ExDoc.DocAST do
     end)
   end
 
-  defp pick_language_and_lexer("", _highlight_info, "$ " <> _) do
+  defp pick_language_and_lexer("", _info, "$ " <> _) do
     {"shell", ExDoc.ShellLexer, []}
   end
 
-  defp pick_language_and_lexer("output", highlight_info, _code) do
-    {"output", highlight_info.lexer, highlight_info.opts}
+  defp pick_language_and_lexer("output", %{lexer: {lexer, opts}}, _code) do
+    {"output", lexer, opts}
   end
 
-  defp pick_language_and_lexer("", highlight_info, _code) do
-    {highlight_info.language_name, highlight_info.lexer, highlight_info.opts}
+  defp pick_language_and_lexer("", %{id: id, lexer: {lexer, opts}}, _code) do
+    {id, lexer, opts}
   end
 
-  defp pick_language_and_lexer(lang, _highlight_info, _code) do
+  defp pick_language_and_lexer(lang, _info, _code) do
     case Makeup.Registry.fetch_lexer_by_name(lang) do
       {:ok, {lexer, opts}} -> {lang, lexer, opts}
       :error -> {lang, nil, []}

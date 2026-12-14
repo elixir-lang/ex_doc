@@ -66,6 +66,23 @@ defmodule ExDoc.CLITest do
               ]}
   end
 
+  test "proglang option" do
+    {[{_, _, _, opts}], _io} =
+      run(["ExDoc", "1.2.3", @ebin, "-f", "html", "--proglang", "erlang"])
+
+    assert opts[:proglang] == :erlang
+
+    {[{_, _, _, opts}], _io} =
+      run(["ExDoc", "1.2.3", @ebin, "-f", "html", "--proglang", "ExDoc.Language.Erlang"])
+
+    assert opts[:proglang] == ExDoc.Language.Erlang
+
+    {[{_, _, _, opts}], _io} =
+      run(["ExDoc", "1.2.3", @ebin, "-f", "html", "--proglang", "Elixir.ExDoc.Language.Erlang"])
+
+    assert opts[:proglang] == ExDoc.Language.Erlang
+  end
+
   test "version" do
     {_, io} = run(["--version"])
     assert io == "ExDoc v#{ExDoc.version()}\n"
@@ -207,6 +224,29 @@ defmodule ExDoc.CLITest do
                extras: ["README.md"],
                formatters: ["html"]
              ]
+    after
+      File.rm!("test.config")
+    end
+
+    test "proglang" do
+      File.write!("test.config", ~s({proglang, erlang}. {formatters, [<<"html">>]}.))
+      {[{_, _, _, opts}], _io} = run(["ExDoc", "1.2.3", @ebin, "-c", "test.config"])
+      assert opts[:proglang] == :erlang
+
+      File.write!(
+        "test.config",
+        ~s({proglang, 'Elixir.ExDoc.Language.Erlang'}. {formatters, [<<"html">>]}.)
+      )
+
+      {[{_, _, _, opts}], _io} = run(["ExDoc", "1.2.3", @ebin, "-c", "test.config"])
+      assert opts[:proglang] == ExDoc.Language.Erlang
+
+      File.write!("test.config", ~s({proglang, erlang}. {formatters, [<<"html">>]}.))
+
+      {[{_, _, _, opts}], _io} =
+        run(["ExDoc", "1.2.3", @ebin, "-c", "test.config", "--proglang", "elixir"])
+
+      assert opts[:proglang] == :elixir
     after
       File.rm!("test.config")
     end

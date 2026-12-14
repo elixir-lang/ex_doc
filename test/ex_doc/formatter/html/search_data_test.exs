@@ -116,7 +116,7 @@ defmodule ExDoc.Formatter.HTML.SearchDataTest do
       -module(search_foo).
       """)
 
-    config = %ExDoc.Formatter.Config{output: "#{c.tmp_dir}/doc", proglang: :erlang}
+    config = %ExDoc.Formatter.Config{output: "#{c.tmp_dir}/doc", proglang: ExDoc.Language.Erlang}
     data = search_data([module], config)
     assert data["content_type"] == "text/markdown"
     [item] = data["items"]
@@ -305,7 +305,7 @@ defmodule ExDoc.Formatter.HTML.SearchDataTest do
   end
 
   defp search_data(modules, formatter_config, extras_input \\ []) do
-    retriever_config = %ExDoc.Config{proglang: formatter_config.proglang}
+    retriever_config = %ExDoc.Config{}
     {modules, []} = ExDoc.Retriever.docs_from_modules(modules, retriever_config)
     extras = ExDoc.Extras.build(extras_input, retriever_config)
     ExDoc.Formatter.HTML.run(formatter_config, modules, extras)

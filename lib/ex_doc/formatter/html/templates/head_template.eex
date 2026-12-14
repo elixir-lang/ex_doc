@@ -16,7 +16,7 @@
     <%= if config.favicon do %>
       <link rel="icon" href="<%= favicon_path(config) %>" />
     <% end %>
-    <link rel="stylesheet" href="dist/<%= Assets.css_filename(config.proglang) %>" />
+    <link rel="stylesheet" href="dist/<%= Assets.css_filename() %>" />
     <%= if config.canonical do %>
       <link rel="canonical" href="<%= config.canonical %>" />
     <% end %>

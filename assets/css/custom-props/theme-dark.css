@@ -1,97 +1,97 @@
 body.dark {
-  --background:                  var(--gray900);
-  --contrast:                    var(--white);
-  --textBody:                    var(--gray200);
-  --textHeaders:                 var(--gray100);
-  --textDetailAccent:            var(--mainLight);
-  --textDetailBackground:        var(--gray700);
+  --background:                   var(--gray900);
+  --contrast:                     var(--white);
+  --text-body:                    var(--gray200);
+  --text-headers:                 var(--gray100);
+  --text-detail-accent:           var(--main-light);
+  --text-detail-background:       var(--gray700);
 
-  --iconAction:                  var(--coldGray-lightened-10);
-  --iconActionHover:             var(--white);
+  --icon-action:                  var(--cold-gray-lightened-10);
+  --icon-action-hover:            var(--white);
 
-  --blockquoteBackground:        var(--coldGray-opacity-10);
-  --blockquoteBorder:            var(--coldGrayDim);
+  --blockquote-background:        var(--cold-gray-opacity-10);
+  --blockquote-border:            var(--cold-gray-dim);
 
-  --tableHeadBorder:             var(--gray600);
-  --tableBodyBorder:             var(--gray700);
+  --table-head-border:            var(--gray600);
+  --table-body-border:            var(--gray700);
 
   /* Admonition colors: optionally mixed with a particular color in order to create cohesive feel */
-  --warningHue:                  34;
-  --errorHue:                    7;
-  --infoHue:                     206;
-  --neutralHue:                  212;
-  --tipHue:                      142;
-  --admMixCol:                   var(--gray900);
-  --admMixAmt:                   40%;
-  --warningBackground:           color-mix(in xyz, var(--admMixCol) var(--admMixAmt), hsl(var(--warningHue), 40%, 14%) 100%);
-  --warningHeading:              hsl(var(--warningHue), 100%, 50%);
-  --errorBackground:             color-mix(in xyz, var(--admMixCol) var(--admMixAmt), hsl(var(--errorHue), 40%, 14%) 100%);
-  --errorHeading:                hsl(var(--errorHue), 100%, 52%);
-  --infoBackground:              color-mix(in xyz, var(--admMixCol) var(--admMixAmt), hsl(var(--infoHue), 60%, 15%) 100%);
-  --infoHeading:                 hsl(var(--infoHue), 100%, 52%);
-  --neutralBackground:           color-mix(in xyz, var(--admMixCol) var(--admMixAmt), hsl(var(--neutralHue), 40%, 14%) 100%);
-  --neutralHeading:              hsl(var(--neutralHue), 50%, 80%);
-  --tipBackground:               color-mix(in xyz, var(--admMixCol) var(--admMixAmt), hsl(var(--tipHue), 40%, 14%) 100%);
-  --tipHeading:                  hsl(var(--tipHue), 55%, 48%);
+  --warning-hue:                  34;
+  --error-hue:                    7;
+  --info-hue:                     206;
+  --neutral-hue:                  212;
+  --tip-hue:                      142;
+  --adm-mix-col:                  var(--gray900);
+  --adm-mix-amt:                  40%;
+  --warning-background:           color-mix(in xyz, var(--adm-mix-col) var(--adm-mix-amt), hsl(var(--warning-hue), 40%, 14%) 100%);
+  --warning-heading:              hsl(var(--warning-hue), 100%, 50%);
+  --error-background:             color-mix(in xyz, var(--adm-mix-col) var(--adm-mix-amt), hsl(var(--error-hue), 40%, 14%) 100%);
+  --error-heading:                hsl(var(--error-hue), 100%, 52%);
+  --info-background:              color-mix(in xyz, var(--adm-mix-col) var(--adm-mix-amt), hsl(var(--info-hue), 60%, 15%) 100%);
+  --info-heading:                 hsl(var(--info-hue), 100%, 52%);
+  --neutral-background:           color-mix(in xyz, var(--adm-mix-col) var(--adm-mix-amt), hsl(var(--neutral-hue), 40%, 14%) 100%);
+  --neutral-heading:              hsl(var(--neutral-hue), 50%, 80%);
+  --tip-background:               color-mix(in xyz, var(--adm-mix-col) var(--adm-mix-amt), hsl(var(--tip-hue), 40%, 14%) 100%);
+  --tip-heading:                  hsl(var(--tip-hue), 55%, 48%);
 
-  --fnSpecAttr:                  var(--gray400);
-  --fnDeprecated:                var(--yellowDark);
-  --blink:                       var(--gray600);
+  --fn-spec-attr:                 var(--gray400);
+  --fn-deprecated:                var(--yellow-dark);
+  --blink:                        var(--gray600);
 
-  --codeBackground:              var(--gray800);
-  --codeBorder:                  var(--gray650);
-  --codeScrollThumb:             var(--gray500);
-  --codeScrollBackground:        var(--codeBorder);
+  --code-background:              var(--gray800);
+  --code-border:                  var(--gray650);
+  --code-scroll-thumb:            var(--gray500);
+  --code-scroll-background:       var(--code-border);
 
-  --admCodeBackground:           var(--black-opacity-30);
-  --admCodeBorder:               var(--white-opacity-10);
-  --admCodeColor:                var(--gray100);
+  --adm-code-background:          var(--black-opacity-30);
+  --adm-code-border:              var(--white-opacity-10);
+  --adm-code-color:               var(--gray100);
 
-  --tabBorder:                   var(--gray700);
-  --tabBorderTop:                var(--gray700);
-  --tabShadow:                   var(--black);
+  --tab-border:                   var(--gray700);
+  --tab-border-top:               var(--gray700);
+  --tab-shadow:                   var(--black);
 
-  --bottomActionsBtnBorder:      var(--white-opacity-10);
-  --bottomActionsBtnTitle:       var(--mainLightest);
+  --bottom-actions-btn-border:    var(--white-opacity-10);
+  --bottom-actions-btn-title:     var(--main-lightest);
 
-  --modalBackground:             var(--gray800);
+  --modal-background:             var(--gray800);
 
-  --settingsInput:               var(--white);
-  --settingsInputBackground:     var(--gray700);
-  --settingsInputBorder:         var(--gray700);
-  --settingsSectionBorder:       var(--gray700);
+  --settings-input:               var(--white);
+  --settings-input-background:    var(--gray700);
+  --settings-input-border:        var(--gray700);
+  --settings-section-border:      var(--gray700);
 
-  --quickSwitchInput:            var(--gray300);
-  --quickSwitchContour:          var(--gray500);
+  --quick-switch-input:           var(--gray300);
+  --quick-switch-contour:         var(--gray500);
 
-  --success:                     var(--green-lightened-10);
-  --progressBarColor:            var(--gray300);
+  --success:                      var(--green-lightened-10);
+  --progress-bar-color:           var(--gray300);
 
-  --sidebarAccentMain:           var(--gray50);
-  --sidebarBackground:           var(--gray800);
-  --sidebarHeader:               var(--gray700);
-  --sidebarMuted:                var(--gray300);
-  --sidebarHover:                var(--white);
-  --sidebarStaleVersion:         var(--orangeLight);
-  --sidebarSubheadings:          var(--gray400);
-  --sidebarItem:                 var(--gray200);
-  --sidebarInactiveItemBorder:   var(--gray400);
-  --sidebarInactiveItemMarker:   var(--gray600);
-  --sidebarLanguageAccentBar:    var(--mainLight);
-  --sidebarActiveItem:           var(--mainLightest);
-  --searchBarBorder:             var(--gray500);
-  --searchAccentMain:            var(--gray300);
-  --searchSearch:                var(--gray900);
-  --autocompleteBorder:          rgba(28,42,60,0.75);
-  --autocompletePreview:         var(--gray750);
-  --autocompleteSelected:        var(--gray750);
-  --autocompleteHover:           var(--gray700);
-  --autocompleteBackground:      var(--gray800);
-  --suggestionBorder:            var(--gray600);
-  --autocompleteResults:         var(--gray200);
-  --autocompleteResultsBold:     var(--gray100);
-  --autocompleteLabelBack:       var(--gray600);
-  --autocompleteLabelFont:       rgba(255, 255, 255, 0.8);
+  --sidebar-accent-main:          var(--gray50);
+  --sidebar-background:           var(--gray800);
+  --sidebar-header:               var(--gray700);
+  --sidebar-muted:                var(--gray300);
+  --sidebar-hover:                var(--white);
+  --sidebar-stale-version:        var(--orange-light);
+  --sidebar-subheadings:          var(--gray400);
+  --sidebar-item:                 var(--gray200);
+  --sidebar-inactive-item-border: var(--gray400);
+  --sidebar-inactive-item-marker: var(--gray600);
+  --sidebar-language-accent-bar:  var(--main-light);
+  --sidebar-active-item:          var(--main-lightest);
+  --search-bar-border:            var(--gray500);
+  --search-accent-main:           var(--gray300);
+  --search-search:                var(--gray900);
+  --autocomplete-border:          rgba(28,42,60,0.75);
+  --autocomplete-preview:         var(--gray750);
+  --autocomplete-selected:        var(--gray750);
+  --autocomplete-hover:           var(--gray700);
+  --autocomplete-background:      var(--gray800);
+  --suggestion-border:            var(--gray600);
+  --autocomplete-results:         var(--gray200);
+  --autocomplete-results-bold:    var(--gray100);
+  --autocomplete-label-back:      var(--gray600);
+  --autocomplete-label-font:      rgba(255, 255, 255, 0.8);
 }
 
 :root:has(body.dark) {

@@ -7,8 +7,8 @@
 }
 
 .search-bar {
-  border: 1px solid var(--searchBarBorder);
-  border-radius: var(--borderRadius-base);
+  border: 1px solid var(--search-bar-border);
+  border-radius: var(--border-radius-base);
   height: 40px;
   position: relative;
   width: 100%;
@@ -24,10 +24,10 @@
 
   & .search-bar {
     & .search-input {
-      background-color: var(--searchSearch);
+      background-color: var(--search-search);
       border: 1px solid transparent;
-      border-radius: var(--borderRadius-base);
-      color: var(--searchAccentMain);
+      border-radius: var(--border-radius-base);
+      color: var(--search-accent-main);
       position: relative;
       height: 38px;
       padding: 8px 40px 8px 12px;
@@ -35,13 +35,13 @@
       transition: var(--transition-all);
 
       &::placeholder {
-        color: var(--searchAccentMain);
+        color: var(--search-accent-main);
         opacity: 0.5;
       }
 
       &:focus {
-        border: 1px solid var(--searchBarFocusColor);
-        border-radius: calc(var(--borderRadius-base) - 1px);
+        border: 1px solid var(--search-bar-focus-color);
+        border-radius: calc(var(--border-radius-base) - 1px);
         position: relative;
       }
     }
@@ -58,7 +58,7 @@
 
     & .search-close-button {
       font-size: var(--text-md);
-      color: var(--searchAccentMain);
+      color: var(--search-accent-main);
       background-color: transparent;
       border: none;
       cursor: pointer;
@@ -90,7 +90,7 @@
     & .icon-settings {
       font-size: var(--text-xl);
       float: right;
-      color: var(--iconAction);
+      color: var(--icon-action);
       text-decoration: none;
       border: none;
       transition: color 0.3s ease-in-out;
@@ -99,11 +99,11 @@
       padding: 0;
 
       &:hover {
-        color: var(--iconActionHover);
+        color: var(--icon-action-hover);
       }
 
       &:visited {
-        color: var(--iconAction);
+        color: var(--icon-action);
       }
     }
 
@@ -127,22 +127,22 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      background-color: var(--autocompleteHover);
+      background-color: var(--autocomplete-hover);
       border: none;
-      color: var(--searchAccentMain);
+      color: var(--search-accent-main);
       cursor: pointer;
       font-size: var(--text-sm);
       padding: 8px 12px;
-      border-radius: var(--borderRadius-base);
+      border-radius: var(--border-radius-base);
       transition: var(--transition-all);
       height: 40px;
 
       &:hover {
-        background-color: var(--autocompleteSelected);
+        background-color: var(--autocomplete-selected);
       }
 
       &[aria-expanded="true"] {
-        background-color: var(--autocompleteSelected);
+        background-color: var(--autocomplete-selected);
       }
     }
 
@@ -158,8 +158,8 @@
       min-width: 200px;
       max-width: 50vh;
       width: max-content;
-      background-color: var(--autocompleteBackground);
-      border-radius: var(--borderRadius-base);
+      background-color: var(--autocomplete-background);
+      border-radius: var(--border-radius-base);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
       z-index: 200;
 
@@ -174,24 +174,24 @@
       text-align: left;
       background-color: transparent;
       border: 0;
-      color: var(--textHeaders);
+      color: var(--text-headers);
       cursor: pointer;
       padding: 10px 12px;
       transition: var(--transition-colors);
 
       &:hover {
-        background-color: var(--autocompleteHover);
+        background-color: var(--autocomplete-hover);
       }
 
       &:focus {
         border-left: 2px solid var(--main);
         padding-left: 10px;
-        background-color: var(--autocompleteHover);
+        background-color: var(--autocomplete-hover);
         outline: none;
       }
 
       &[aria-checked="true"] {
-        background-color: var(--autocompleteSelected);
+        background-color: var(--autocomplete-selected);
       }
 
       & .name {

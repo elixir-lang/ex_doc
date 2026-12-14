@@ -11,8 +11,8 @@ pre {
   padding: 8px;
   background-color: transparent;
   backdrop-filter: blur(8px);
-  border-radius: var(--borderRadius-sm);
-  border: 1px solid var(--codeBorder);
+  border-radius: var(--border-radius-sm);
+  border: 1px solid var(--code-border);
   cursor: pointer;
   transition: var(--transition-all);
   font-size: var(--text-sm);

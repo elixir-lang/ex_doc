@@ -12,24 +12,24 @@
     display: flex;
     text-decoration: none;
     flex-direction: column;
-    border-radius: var(--borderRadius-sm);
-    border: 1px solid var(--bottomActionsBtnBorder);
+    border-radius: var(--border-radius-sm);
+    border: 1px solid var(--bottom-actions-btn-border);
     padding: 12px 16px;
     min-width: 150px;
     transition: var(--transition-all);
 
     &:hover {
-      border-color: var(--mainLight);
+      border-color: var(--main-light);
     }
 
     & .subheader {
       font-size: 0.8em;
-      color: var(--textHeaders);
+      color: var(--text-headers);
       white-space: nowrap;
     }
 
     & .title {
-      color: var(--bottomActionsBtnTitle);
+      color: var(--bottom-actions-btn-title);
     }
 
     &[rel="prev"] {

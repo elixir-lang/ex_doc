@@ -18,8 +18,7 @@ const formatters = [
     outdir: path.resolve('../formatters/epub/dist'),
     entryPoints: [
       'js/entry/epub.js',
-      'css/entry/epub-elixir.css',
-      'css/entry/epub-erlang.css'
+      'css/entry/epub.css'
     ]
   },
   {
@@ -28,8 +27,7 @@ const formatters = [
     entryPoints: [
       'js/entry/inline_html.js',
       'js/entry/html.js',
-      'css/entry/html-elixir.css',
-      'css/entry/html-erlang.css'
+      'css/entry/html.css'
     ],
     loader: {
       '.woff2': 'file',

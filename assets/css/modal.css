@@ -25,8 +25,8 @@
   & .modal-contents {
     margin: 75px auto 0 auto;
     max-width: 500px;
-    background-color: var(--modalBackground);
-    border-radius: var(--borderRadius-sm);
+    background-color: var(--modal-background);
+    border-radius: var(--border-radius-sm);
     box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.2);
     padding: 25px 35px 35px;
 
@@ -50,7 +50,7 @@
     & button {
       border: none;
       background-color: transparent;
-      color: var(--textHeaders);
+      color: var(--text-headers);
       font-weight: bold;
       margin-right: 30px;
       padding-left: 0;
@@ -76,7 +76,7 @@
     padding: 8px;
     opacity: 0.7;
     background-color: transparent;
-    color: var(--textHeaders);
+    color: var(--text-headers);
     border: none;
     transition: var(--transition-opacity);
 

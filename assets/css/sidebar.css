@@ -1,11 +1,11 @@
 .sidebar {
-  --sidebarFontSize: 16px;
-  --sidebarLineHeight: 20px;
-  font-family: var(--sansFontFamily);
-  font-size: var(--sidebarFontSize);
-  line-height: var(--sidebarLineHeight);
-  background-color: var(--sidebarBackground);
-  color: var(--sidebarAccentMain);
+  --sidebar-font-size: 16px;
+  --sidebar-line-height: 20px;
+  font-family: var(--sans-font-family);
+  font-size: var(--sidebar-font-size);
+  line-height: var(--sidebar-line-height);
+  background-color: var(--sidebar-background);
+  color: var(--sidebar-accent-main);
   overflow: hidden;
 
   & .sidebar-tabpanel {
@@ -27,12 +27,12 @@
   }
 
   & a {
-    color: var(--sidebarAccentMain);
+    color: var(--sidebar-accent-main);
     text-decoration: none;
     transition: var(--transition-colors);
 
     &:hover {
-      color: var(--sidebarHover);
+      color: var(--sidebar-hover);
     }
   }
 
@@ -41,7 +41,7 @@
   }
 
   & .sidebar-header {
-    background-color: var(--sidebarHeader);
+    background-color: var(--sidebar-header);
     width: 100%;
   }
 
@@ -71,7 +71,7 @@
     font-weight: 700;
     font-size: var(--text-xl);
     line-height: 24px;
-    color: var(--sidebarAccentMain);
+    color: var(--sidebar-accent-main);
     margin: 0;
     padding: 0;
     word-wrap: break-word;
@@ -84,9 +84,9 @@
     position: relative;
     margin: 0;
     padding: 0;
-    font-size: var(--sidebarFontSize);
-    line-height: var(--sidebarLineHeight);
-    color: var(--sidebarMuted);
+    font-size: var(--sidebar-font-size);
+    line-height: var(--sidebar-line-height);
+    color: var(--sidebar-muted);
     width: calc(100% - 12px);
 
     & form {
@@ -102,7 +102,7 @@
       -webkit-appearance: none;
       appearance: none;
       background-color: transparent;
-      color: var(--sidebarMuted);
+      color: var(--sidebar-muted);
       z-index: 2;
     }
 
@@ -121,7 +121,7 @@
     top: 2px;
     z-index: 1;
     font-size: 8px;
-    color: var(--sidebarMuted);
+    color: var(--sidebar-muted);
   }
 
   & .sidebar-staleVersion {
@@ -129,16 +129,16 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    color: var(--sidebarStaleVersion);
+    color: var(--sidebar-stale-version);
 
     & > a {
-      color: var(--sidebarStaleVersion);
+      color: var(--sidebar-stale-version);
       font-weight: 400;
     }
 
     /* keep focus outline inside overflow-clipped ancestor */
     & a:focus {
-      outline-offset: calc(-1 * var(--borderWidth));
+      outline-offset: calc(-1 * var(--border-width));
     }
   }
 
@@ -156,14 +156,14 @@
 
     /* keep focus outline inside overflow-clipped ancestor */
     & button:focus {
-      outline-offset: calc(-1 * var(--borderWidth));
+      outline-offset: calc(-1 * var(--border-width));
     }
 
     & :is(li, li button) {
       text-transform: uppercase;
       letter-spacing: 0.02em;
       font-size: var(--text-sm);
-      color: var(--sidebarSubheadings);
+      color: var(--sidebar-subheadings);
       white-space: nowrap;
     }
 
@@ -175,7 +175,7 @@
     & button {
       background: none;
       border: 0;
-      border-bottom: var(--borderWidth) solid transparent;
+      border-bottom: var(--border-width) solid transparent;
       border-radius: 0;
       -webkit-appearance: none;
       text-align: inherit;
@@ -188,14 +188,14 @@
       transition: var(--transition-all);
 
       &:not([aria-selected]):hover {
-        border-bottom: var(--borderWidth) solid var(--sidebarInactiveItemBorder);
-        color: var(--sidebarAccentMain);
+        border-bottom: var(--border-width) solid var(--sidebar-inactive-item-border);
+        color: var(--sidebar-accent-main);
         transition: var(--transition-all);
       }
 
       &[aria-selected] {
-        border-bottom: var(--borderWidth) solid var(--sidebarLanguageAccentBar);
-        color: var(--sidebarAccentMain);
+        border-bottom: var(--border-width) solid var(--sidebar-language-accent-bar);
+        color: var(--sidebar-accent-main);
       }
     }
   }
@@ -224,7 +224,7 @@
 
     /* keep focus outline inside overflow-clipped ancestor */
     & a:focus {
-      outline-offset: calc(-1 * var(--borderWidth));
+      outline-offset: calc(-1 * var(--border-width));
     }
 
     & li {
@@ -237,7 +237,7 @@
         font-size: 0.8em;
         margin: 1.5em 0 0;
         line-height: 1.8em;
-        color: var(--sidebarSubheadings);
+        color: var(--sidebar-subheadings);
         padding-left: 15px;
       }
 
@@ -245,7 +245,7 @@
         font-weight: bold;
         font-size: 0.9em;
         line-height: 1.8em;
-        color: var(--sidebarSubheadings);
+        color: var(--sidebar-subheadings);
         margin-top: 10px;
         padding-left: 15px;
       }
@@ -254,14 +254,14 @@
     & a {
       margin-right: 30px;
       padding: 3px 0 3px 12px;
-      border-left: var(--borderWidth) solid transparent;
-      color: var(--sidebarItem);
+      border-left: var(--border-width) solid transparent;
+      color: var(--sidebar-item);
 
       &[aria-selected] {
-        color: var(--sidebarActiveItem);
+        color: var(--sidebar-active-item);
 
         & + button {
-          color: var(--sidebarActiveItem);
+          color: var(--sidebar-active-item);
         }
       }
     }
@@ -275,8 +275,8 @@
       color: inherit;
       width: 20px;
       text-align: center;
-      font-size: calc(1.2 * var(--sidebarFontSize));
-      line-height: var(--sidebarLineHeight);
+      font-size: calc(1.2 * var(--sidebar-font-size));
+      line-height: var(--sidebar-line-height);
       position: absolute;
       display: block;
       right: 10px;
@@ -309,15 +309,15 @@
 
     & > li > a {
       height: 27px;
-      line-height: var(--sidebarLineHeight);
+      line-height: var(--sidebar-line-height);
     }
 
     & > li > a:hover {
-      border-left-color: var(--sidebarLanguageAccentBar);
+      border-left-color: var(--sidebar-language-accent-bar);
     }
 
     & > li > a[aria-selected] {
-      border-left-color: var(--sidebarLanguageAccentBar);
+      border-left-color: var(--sidebar-language-accent-bar);
     }
 
     & > li:last-child {
@@ -335,13 +335,13 @@
       content: "\2022";
       position: absolute;
       margin-left: -15px;
-      color: var(--sidebarActiveItem);
+      color: var(--sidebar-active-item);
     }
 
     /* Level 2+ */
 
     & ul li {
-      line-height: var(--sidebarFontSize);
+      line-height: var(--sidebar-font-size);
       padding: 0 8px;
     }
 
@@ -351,7 +351,7 @@
     }
 
     & ul button {
-      font-size: var(--sidebarFontSize);
+      font-size: var(--sidebar-font-size);
     }
 
     & ul button:after {
@@ -370,22 +370,22 @@
 
     & ul ul li {
       height: 20px;
-      color: var(--sidebarAccentMain);
+      color: var(--sidebar-accent-main);
     }
 
     & ul ul a {
-      border-left: 1px solid var(--sidebarInactiveItemMarker);
+      border-left: 1px solid var(--sidebar-inactive-item-marker);
       padding: 0 10px;
       height: 20px;
     }
 
     & ul ul a:hover {
-      border-color: var(--sidebarLanguageAccentBar);
+      border-color: var(--sidebar-language-accent-bar);
     }
 
     & ul ul a[aria-selected] {
-      color: var(--sidebarActiveItem);
-      border-color: var(--sidebarLanguageAccentBar);
+      color: var(--sidebar-active-item);
+      border-color: var(--sidebar-language-accent-bar);
     }
   }
 }
@@ -394,16 +394,16 @@
   cursor: pointer;
   background-color: transparent;
   border: none;
-  font-size: var(--sidebarFontSize);
-  color: var(--sidebarAccentMain);
+  font-size: var(--sidebar-font-size);
+  color: var(--sidebar-accent-main);
 
   &:hover {
-    color: var(--sidebarHover);
+    color: var(--sidebar-hover);
   }
 
   /* keep focus outline inside overflow-clipped ancestor */
   &:focus {
-    outline-offset: calc(-1 * var(--borderWidth));
+    outline-offset: calc(-1 * var(--border-width));
   }
 }
 

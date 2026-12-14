@@ -56,7 +56,7 @@
 
       & h3 {
         font-weight: bold;
-        color: var(--mainDark);
+        color: var(--main-dark);
       }
 
       & h3::after {

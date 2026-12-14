@@ -8,6 +8,25 @@ defmodule ExDoc.Formatter.ConfigTest do
     ExDoc.Formatter.Config.build(@project, @version, opts)
   end
 
+  test "normalizes proglang" do
+    assert build([]).proglang == ExDoc.Language.Elixir
+    assert build(proglang: :elixir).proglang == ExDoc.Language.Elixir
+    assert build(proglang: :erlang).proglang == ExDoc.Language.Erlang
+    assert build(proglang: ExDoc.Language.Erlang).proglang == ExDoc.Language.Erlang
+
+    assert_raise ArgumentError, ~r/unknown proglang :unknown/, fn ->
+      build(proglang: :unknown)
+    end
+
+    assert_raise ArgumentError, ~r/unknown proglang Unknown.Language/, fn ->
+      build(proglang: Unknown.Language)
+    end
+
+    assert_raise ArgumentError, ~r/unknown proglang "erlang"/, fn ->
+      build(proglang: "erlang")
+    end
+  end
+
   test "normalizes output" do
     opts_with_output = &[source_beam: "beam_dir", output: &1]
 

@@ -3,17 +3,16 @@
   & h3 a {
     text-decoration: none;
     border: none;
-    color: var(--textHeaders) !important;
+    color: var(--text-headers) !important;
   }
 
   & span.deprecated {
-    color: var(--darkDeprecated);
     font-weight: normal;
   }
 
   & .summary-row {
     & .summary-signature {
-      font-family: var(--monoFontFamily);
+      font-family: var(--mono-font-family);
       font-size: 13px;
       font-weight: 700;
 
