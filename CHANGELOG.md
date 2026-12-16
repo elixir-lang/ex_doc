@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+  * Enhancements
+    * Add `:source_directory` for projects in a repository subdirectory
+
 ## v0.40.5
 
   * Enhancements

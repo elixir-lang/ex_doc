@@ -262,6 +262,16 @@ defmodule Mix.Tasks.DocsTest do
     assert [{"ex_doc", "dev", _, _}] = run(context, [], app: :ex_doc)
   end
 
+  test "uses the project URL with the source directory and ref from docs", context do
+    url = "https://github.com/acme/demo"
+    docs = fn -> [source_ref: "release/1", source_directory: "apps/demo"] end
+    assert [{_, _, _, options}] = run(context, [], app: :ex_doc, source_url: url, docs: docs)
+    config = ExDoc.Config.build(options)
+
+    assert config.source_url_pattern.("lib/demo.ex", 12) ==
+             "#{url}/blob/release/1/apps/demo/lib/demo.ex#L12"
+  end
+
   test "supports umbrella project", context do
     Mix.Project.in_project(:umbrella, "test/fixtures/umbrella", fn _mod ->
       assert [
