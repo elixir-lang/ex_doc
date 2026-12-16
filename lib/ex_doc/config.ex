@@ -186,7 +186,7 @@ defmodule ExDoc.Config do
   defp http_or_https(_),
     do: :error
 
-  defp source_prefix(ref, nil), do: encode_path(ref)
+  defp source_prefix(ref, nil), do: ref
 
   defp source_prefix(ref, directory) do
     unless is_binary(directory) and not String.contains?(directory, "\\") and

@@ -3,7 +3,7 @@
 ## Unreleased
 
   * Enhancements
-    * Allow `:source_ref` and `:source_url_pattern` at the project root and infer source links for projects in a `:source_directory`
+    * Add `:source_directory` for projects in a repository subdirectory
 
 ## v0.40.5
 

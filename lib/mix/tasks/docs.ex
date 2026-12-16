@@ -58,10 +58,6 @@ defmodule Mix.Tasks.Docs do
         ]
       end
 
-  You can set `:source_url`, `:source_ref`, `:source_directory` and
-  `:source_url_pattern` at the project root or under `:docs`. For each
-  option, the project root takes precedence.
-
   ExDoc also allows configuration specific to the documentation to
   be set. The following options should be put under the `:docs` key
   in your project's main configuration. The `:docs` options should
@@ -129,7 +125,7 @@ defmodule Mix.Tasks.Docs do
       |> get_docs_opts()
       |> Keyword.merge(cli_opts)
       # accepted at root level config
-      |> normalize_source_options(config)
+      |> normalize_source_url(config)
       # accepted at root level config
       |> normalize_homepage_url(config)
       # accepted at root level config
@@ -211,10 +207,12 @@ defmodule Mix.Tasks.Docs do
     end
   end
 
-  defp normalize_source_options(options, config) do
-    keys = [:source_url, :source_ref, :source_directory, :source_url_pattern]
-    root = config |> Keyword.take(keys) |> Enum.reject(&(&1 == {:source_url, nil}))
-    Keyword.merge(options, root)
+  defp normalize_source_url(options, config) do
+    if source_url = config[:source_url] do
+      Keyword.put(options, :source_url, source_url)
+    else
+      options
+    end
   end
 
   defp normalize_homepage_url(options, config) do

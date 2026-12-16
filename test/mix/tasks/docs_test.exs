@@ -237,6 +237,7 @@ defmodule Mix.Tasks.DocsTest do
   end
 
   test "accepts options from root", context do
+    # accepted options are: `app`, `name`, `source_url`, `homepage_url`, `version`
     assert [
              {"ExDoc", "1.2.3-dev", _,
               [
@@ -261,35 +262,14 @@ defmodule Mix.Tasks.DocsTest do
     assert [{"ex_doc", "dev", _, _}] = run(context, [], app: :ex_doc)
   end
 
-  test "project source options override individual docs options", context do
-    docs = fn -> [source_url: "nested", source_ref: "old", source_directory: "apps/demo"] end
+  test "uses the project URL with the source directory and ref from docs", context do
+    url = "https://github.com/acme/demo"
+    docs = fn -> [source_ref: "release/1", source_directory: "apps/demo"] end
+    assert [{_, _, _, options}] = run(context, [], app: :ex_doc, source_url: url, docs: docs)
+    config = ExDoc.Config.build(options)
 
-    root = [
-      app: :ex_doc,
-      source_url: "https://github.com/acme/demo",
-      source_ref: "v1",
-      docs: docs
-    ]
-
-    assert [{_, _, _, opts}] = run(context, [], root)
-    assert opts[:source_url] == root[:source_url]
-    assert opts[:source_ref] == "v1"
-    assert opts[:source_directory] == "apps/demo"
-
-    assert [{_, _, _, opts}] =
-             run(context, [],
-               app: :ex_doc,
-               source_directory: "apps/new",
-               source_url_pattern: "custom/%{path}",
-               docs: [source_ref: "v2", source_url_pattern: "nested"]
-             )
-
-    assert opts[:source_url_pattern] == "custom/%{path}"
-    assert opts[:source_directory] == "apps/new"
-    assert opts[:source_ref] == "v2"
-
-    assert [{_, _, _, opts}] = run(context, [], app: :ex_doc, source_url: nil, docs: docs)
-    assert opts[:source_url] == "nested"
+    assert config.source_url_pattern.("lib/demo.ex", 12) ==
+             "#{url}/blob/release/1/apps/demo/lib/demo.ex#L12"
   end
 
   test "supports umbrella project", context do
