@@ -448,6 +448,47 @@ defmodule ExDoc.Formatter.HTMLTest do
                File.read!(tmp_dir <> "/html/livebookfile.livemd")
     end
 
+    for source <- ["guides/notebook.md", "guides/notebook.livemd"] do
+      test "exports the Livebook input when :source points to #{source}",
+           %{tmp_dir: tmp_dir} = context do
+        input = "test/fixtures/LivebookFile.livemd"
+        source = unquote(source)
+
+        generate(
+          config(context,
+            source_beam: "unknown",
+            source_url: "https://github.com/example/project",
+            extras: [{input, filename: "notebook", source: source}]
+          )
+        )
+
+        assert File.read!(tmp_dir <> "/html/notebook.livemd") == File.read!(input)
+        assert File.read!(tmp_dir <> "/html/notebook.html") =~ "/blob/main/#{source}#L1"
+      end
+    end
+
+    test "does not export a Markdown extra as Livebook based on its :source",
+         %{tmp_dir: tmp_dir} = context do
+      generate(
+        config(context,
+          source_beam: "unknown",
+          extras: [{"test/fixtures/README.md", source: "test/fixtures/LivebookFile.livemd"}]
+        )
+      )
+
+      assert File.regular?(tmp_dir <> "/html/readme.html")
+      refute File.exists?(tmp_dir <> "/html/readme.livemd")
+    end
+
+    test "removes generated Livebook files when their extras are removed",
+         %{tmp_dir: tmp_dir} = context do
+      generate(config(context, source_beam: "unknown", extras: @extras))
+      assert File.regular?(tmp_dir <> "/html/livebookfile.livemd")
+
+      generate(config(context, source_beam: "unknown"))
+      refute File.exists?(tmp_dir <> "/html/livebookfile.livemd")
+    end
+
     test "generates sidebarNodes (even without modules)", %{tmp_dir: tmp_dir} = context do
       generate(config(context, source_beam: "unknown", extras: @extras))
       "sidebarNodes=" <> content = read_wildcard!(tmp_dir <> "/html/dist/sidebar_items-*.js")
