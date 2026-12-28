@@ -7,17 +7,28 @@ defmodule ExDoc.ShellLexer do
 
   @impl true
   def lex(text, _opts) do
-    text
-    |> String.split("\n")
-    |> Enum.flat_map(fn
-      "$ " <> rest ->
-        [
-          {:generic_prompt, %{selectable: false}, "$ "},
-          {:text, %{}, rest <> "\n"}
-        ]
+    lines = String.split(text, "\n")
+    last_index = length(lines) - 1
 
-      text ->
-        [{:text, %{}, text <> "\n"}]
+    lines
+    |> Enum.with_index()
+    |> Enum.flat_map(fn
+      {"", ^last_index} ->
+        []
+
+      {line, index} ->
+        newline = if index == last_index, do: "", else: "\n"
+
+        case line do
+          "$ " <> rest ->
+            [
+              {:generic_prompt, %{selectable: false}, "$ "},
+              {:text, %{}, rest <> newline}
+            ]
+
+          _ ->
+            [{:text, %{}, line <> newline}]
+        end
     end)
   end
 
