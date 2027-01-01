@@ -19,6 +19,43 @@ defmodule ExDoc.ConfigTest do
     refute config.filter_modules.(Foo, %{works: false})
   end
 
+  test "infers source links in repository subdirectories" do
+    for {host, route, anchor} <- [
+          {"github.com", "blob", "L"},
+          {"gitlab.com", "blob", "L"},
+          {"bitbucket.org", "src", "cl-"},
+          {"tangled.org", "blob", "L"}
+        ] do
+      url = "https://#{host}/acme/demo"
+
+      config =
+        build(source_url: url, source_ref: "release/1#tag", source_directory: "apps/my demo")
+
+      assert config.source_url_pattern.("lib/demo.ex", 12) ==
+               "#{url}/#{route}/release/1%23tag/apps/my%20demo/lib/demo.ex##{anchor}12"
+    end
+  end
+
+  test "explicit patterns specify the complete path" do
+    config =
+      build(
+        source_url: "https://github.com/acme/demo",
+        source_directory: "apps/demo",
+        source_url_pattern: "https://example.org/custom/%{path}"
+      )
+
+    assert config.source_url_pattern.("lib/demo.ex", 1) ==
+             "https://example.org/custom/lib/demo.ex"
+  end
+
+  test "rejects absolute and traversing source directories" do
+    for directory <- ["/apps", "apps/../demo", "../demo"] do
+      assert_raise ArgumentError, ~r/:source_directory/, fn ->
+        build(source_url: "https://github.com/acme/demo", source_directory: directory)
+      end
+    end
+  end
+
   test "normalizes source_url_pattern: from a function" do
     config = build(source_url_pattern: fn path, line -> "#{path}-fun-#{line}" end)
     assert config.source_url_pattern.("foo.ex", 123) == "foo.ex-fun-123"

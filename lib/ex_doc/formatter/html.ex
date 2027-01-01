@@ -106,18 +106,14 @@ defmodule ExDoc.Formatter.HTML do
         filename
       end)
 
-    generated_extras ++ copy_extras(config, extras)
+    generated_extras ++ generate_livebooks(config, extras)
   end
 
-  defp copy_extras(config, extras) do
-    for %{source_path: source_path, id: id} when source_path != nil <- extras,
-        ext = extension_name(source_path),
-        ext == ".livemd" do
-      output = Path.join(config.output, "#{id}#{ext}")
-
-      File.copy!(source_path, output)
-
-      output
+  defp generate_livebooks(config, extras) do
+    for %ExDoc.ExtraNode{type: :livemd, id: id, source_doc: source_doc} <- extras do
+      filename = "#{id}.livemd"
+      write!(config, filename, source_doc)
+      filename
     end
   end
 
@@ -176,12 +172,6 @@ defmodule ExDoc.Formatter.HTML do
 
       source
     end)
-  end
-
-  defp extension_name(input) do
-    input
-    |> Path.extname()
-    |> String.downcase()
   end
 
   defp generate_redirect(config, filename, redirect_to) do
